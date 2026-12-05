@@ -224,16 +224,17 @@
 <!-- ===== 版本 ===== -->
 <section class="sec log">
   <h2>版本紀錄</h2>
-  <ul class="timeline">
-    <li><b>0.12</b>叫牠表演、旅行；✈ 出發＋🏠 回家</li>
-    <li><b>0.11</b>100 個隨機事件、42 種動作、10 個朋友</li>
-    <li><b>0.10</b>自己的聲音（本機 AI，聊天才開）</li>
-    <li><b>0.9</b>每 30 分鐘叫你休息</li>
-    <li><b>0.8</b>點眼睛聊天</li>
-    <li><b>0.7</b>90 個地點、當地天氣與時間</li>
-    <li><b>0.6</b>真實天氣、自動定位</li>
-    <li><b>0.5</b>一天四段景色、跟著對話說話</li>
-  </ul>
+  <ol class="vlog">
+    <li class="now"><canvas data-act="dance" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.12</b><span>12/05</span><i>目前版本</i></p><h3>叫牠做事</h3><p>說「跳舞」「去巴黎」，牠馬上表演或飛過去。左上多了 ✈ 出發、🏠 回家兩顆鈕。</p></div></li>
+    <li><canvas data-act="game" data-buddy="cat" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.11</b><span>12/04</span></p><h3>100 件隨機小事</h3><p>你忙牠也忙：Claude 改檔牠打字、讀檔牠看報告；閒下來就運動、打電動，貓狗朋友也會來找牠。</p></div></li>
+    <li><canvas data-act="wave" data-hour="10" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.10</b><span>12/04</span></p><h3>有自己的聲音</h3><p>用本機 AI 設計的卡通嗓音說話。只有聊天時才開，平常不佔記憶體。</p></div></li>
+    <li><canvas data-act="stretch" data-hour="17.5" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.9</b><span>12/04</span></p><h3>每 30 分鐘叫你休息</h3><p>時間到牠跳出來、發通知；休息那 5 分鐘話送不出去，讓你真的離開螢幕。</p></div></li>
+    <li><canvas data-face="happy" data-hour="13" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.8</b><span>12/04</span></p><h3>點眼睛聊天</h3><p>點牠的眼睛就能說話，牠會回你，也會照你說的做。</p></div></li>
+    <li><canvas data-place="kyoto" data-hour="12" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.7</b><span>12/04</span></p><h3>走遍 90 個地方</h3><p>台北 60 個、世界 30 個。到了國外，天氣和白天晚上都照當地。</p></div></li>
+    <li><canvas data-weather="rain" data-hour="14" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.6</b><span>12/04</span></p><h3>真實天氣</h3><p>自動找到你在哪個城市；快下雨了，牠會先撐傘、穿雨鞋。</p></div></li>
+    <li><canvas data-hour="6" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.5</b><span>12/04</span></p><h3>一天四段景色</h3><p>清晨、白天、黃昏、晚上輪著過；Claude 在做什麼，牠就說什麼。</p></div></li>
+    <li class="origin"><div><p class="vmeta"><b>0.1–0.4</b><span>12/04</span></p><h3>誕生</h3><p>從 Nick Captain Lab 的 board-critter 改寫，搬進 Claude Code 的終端機面板，重畫成像素小怪獸。</p></div></li>
+  </ol>
 </section>
 
 <footer class="foot">

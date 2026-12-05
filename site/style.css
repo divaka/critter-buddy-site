@@ -201,3 +201,23 @@ h2 small { font-size: .55em; color: var(--dim); font-family: inherit; }
 .lic th { color: var(--hot); font-weight: 600; white-space: nowrap; }
 .lic td:first-child { white-space: nowrap; }
 @media (max-width: 640px) { .lic td:first-child { white-space: normal; } .lic { font-size: .82rem; } }
+/* 版本紀錄：左邊會動的小圖、右邊版本＋日期＋一句話 */
+.vlog { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; position: relative; }
+.vlog::before { content: ''; position: absolute; left: 89px; top: 0; bottom: 0; width: 4px; background: var(--ink); opacity: .15; }
+.vlog li { display: grid; grid-template-columns: 180px 1fr; gap: 1.2rem; align-items: center; position: relative; }
+.vlog canvas { border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: #fff; }
+.vlog h3 { margin: .1rem 0 .25rem; font-size: 1.2rem; }
+.vlog p { margin: 0; color: var(--dim); line-height: 1.6; }
+.vlog .vmeta { display: flex; gap: .6rem; align-items: center; }
+.vlog .vmeta b { font-family: 'Cubic11', sans-serif; color: #fff; background: var(--orange); padding: .05rem .5rem; border: 2px solid var(--ink); }
+.vlog .vmeta span { color: var(--dim); font-size: .9rem; }
+.vlog .vmeta i { font-style: normal; font-size: .8rem; background: var(--ink); color: var(--cream); padding: .1rem .5rem; }
+.vlog li.now { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--orange); padding: .8rem; margin-left: -.8rem; }
+.vlog li.now h3 { font-size: 1.4rem; }
+.vlog li.origin { grid-template-columns: 1fr; padding-left: calc(180px + 1.2rem); opacity: .75; }
+@media (max-width: 560px) {
+  .vlog::before { left: 54px; }
+  .vlog li { grid-template-columns: 110px 1fr; gap: .8rem; }
+  .vlog li.origin { padding-left: calc(110px + .8rem); }
+  .vlog h3 { font-size: 1.05rem; }
+}

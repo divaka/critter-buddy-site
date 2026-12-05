@@ -367,7 +367,7 @@ function placeOf(id: string) {
 }
 
 // 有 data-act 的畫布：功能卡、說明圖解
-$$<HTMLCanvasElement>('canvas[data-act], canvas[data-face], canvas[data-place]').forEach(cv => {
+$$<HTMLCanvasElement>('canvas[data-act], canvas[data-face], canvas[data-place], canvas[data-hour], canvas[data-weather]').forEach(cv => {
   const d = cv.dataset
   mini(cv, {
     ...(d.place ? { place: placeOf(d.place) } : {}),
