@@ -196,3 +196,8 @@ h2 small { font-size: .55em; color: var(--dim); font-family: inherit; }
   .seg button { padding: .2em .5em; font-size: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stage:not(.chatting) .eye, .p-eye { animation: none; } }
+.lic { width: 100%; border-collapse: collapse; font-size: .9rem; margin-bottom: 1.6rem; }
+.lic th, .lic td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid rgba(255,248,238,.15); vertical-align: top; }
+.lic th { color: var(--hot); font-weight: 600; white-space: nowrap; }
+.lic td:first-child { white-space: nowrap; }
+@media (max-width: 640px) { .lic td:first-child { white-space: normal; } .lic { font-size: .82rem; } }
