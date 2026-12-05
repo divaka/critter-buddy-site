@@ -1,0 +1,9 @@
+{
+  "name": "critter-buddy-site",
+  "private": true,
+  "scripts": {
+    "sync": "sh scripts/sync-engine.sh",
+    "build": "esbuild src/main.ts --bundle --minify --target=es2020 --outfile=site/app.js",
+    "dev": "esbuild src/main.ts --bundle --target=es2020 --outfile=site/app.js --watch"
+  }
+}

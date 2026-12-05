@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="bingbot" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>小怪獸夥伴｜在 Claude Code 旁邊陪你工作的像素小怪獸</title>
+<meta name="description" content="住在 Claude Code 側邊面板裡的像素小怪獸：陪你工作、跟著 Claude 打字看報告、每 30 分鐘叫你休息、會說話、會去 90 個地方旅行。">
+<meta property="og:title" content="小怪獸夥伴">
+<meta property="og:description" content="在 Claude Code 旁邊陪你工作的像素小怪獸">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#">🧡 小怪獸夥伴</a>
+  <nav>
+    <a href="#play">玩玩看</a>
+    <a href="#what">牠會做什麼</a>
+    <a href="#guide">使用說明</a>
+    <a href="#places-sec">地點</a>
+    <a href="#events-sec">事件</a>
+    <a href="#faq">問答</a>
+  </nav>
+</header>
+
+<!-- ===== 主舞台 ===== -->
+<section class="hero" id="play">
+  <h1>在 Claude Code 旁邊<br>陪你工作的<em>像素小怪獸</em></h1>
+  <p class="lead">牠會跟著你工作、叫你休息、說話、到處旅行。<b>直接在下面跟牠玩</b>。</p>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="stage-canvas" aria-label="小怪獸的像素場景"></canvas>
+      <div class="bar">
+        <button id="go" class="pill">✈ 出發</button>
+        <button id="home" class="pill">🏠 回家</button>
+      </div>
+      <button id="eye" class="eye" aria-label="點眼睛跟小怪獸說話"><span>點我眼睛</span></button>
+      <button id="bubble" class="bubble" aria-label="摸摸小怪獸"></button>
+      <button id="chip" class="chip"></button>
+      <form id="chat" class="chat" hidden>
+        <div class="chat-head">👂 小怪獸在聽 <button type="button" id="chat-close">聊完了</button></div>
+        <div class="chat-row">
+          <input id="chat-input" autocomplete="off" placeholder="說說看：跳舞、打羽球、去巴黎…">
+          <button class="pill send">說</button>
+        </div>
+        <div class="chips">
+          <button type="button" data-say="跳舞">💃 跳舞</button>
+          <button type="button" data-say="打羽球">🏸 打羽球</button>
+          <button type="button" data-say="伏地挺身">💪 伏地挺身</button>
+          <button type="button" data-say="跟貓一起做瑜伽">🐱 跟貓做瑜伽</button>
+          <button type="button" data-say="去巴黎">🇫🇷 去巴黎</button>
+          <button type="button" data-say="去九份">🏮 去九份</button>
+          <button type="button" data-say="回家">🏠 回家</button>
+        </div>
+      </form>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="時間">
+        <span>⏰</span>
+        <button data-hour="auto" aria-pressed="true">現在</button>
+        <button data-hour="dawn" aria-pressed="false">清晨</button>
+        <button data-hour="day" aria-pressed="false">白天</button>
+        <button data-hour="dusk" aria-pressed="false">黃昏</button>
+        <button data-hour="night" aria-pressed="false">晚上</button>
+      </div>
+      <div class="seg" role="group" aria-label="天氣">
+        <span>🌦</span>
+        <button data-sky="auto" aria-pressed="true">真實天氣</button>
+        <button data-sky="clear" aria-pressed="false">晴</button>
+        <button data-sky="rain" aria-pressed="false">雨</button>
+        <button data-sky="snow" aria-pressed="false">雪</button>
+      </div>
+      <button id="sound" class="pill ghost">🔇 聲音關</button>
+    </div>
+    <ul class="hints">
+      <li><b>點眼睛</b>跟牠說話</li>
+      <li><b>點泡泡</b>摸摸牠</li>
+      <li><b>點天氣</b>聽今天幾度</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 牠會做什麼 ===== -->
+<section id="what" class="sec">
+  <h2>牠會做什麼</h2>
+  <div class="cards">
+    <figure class="card">
+      <canvas data-act="type" data-buddy="cat"></canvas>
+      <figcaption><b>跟著 Claude 工作</b>Claude 改檔，牠就跑去打字；讀檔，牠就看報告。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="stretch" data-hour="17.5"></canvas>
+      <figcaption><b>叫你休息</b>工作 30 分鐘，牠跳出來叫你起來動一動。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-face="talk"></canvas>
+      <figcaption><b>會說話</b>點牠眼睛聊天，牠用自己的聲音回你。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-place="paris" data-act="photo" data-hour="21"></canvas>
+      <figcaption><b>到處旅行</b>台北 60 個、世界 30 個地方，照當地天氣與時間。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="badminton" data-buddy="friend"></canvas>
+      <figcaption><b>100 個小事</b>運動、打電動、喝珍奶，朋友也會來找牠。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 使用說明 ===== -->
+<section id="guide" class="sec guide">
+  <h2>使用說明</h2>
+  <ol class="steps">
+    <li class="step">
+      <div class="shot term">
+        <div class="t-line dim">› /plugin install board-critter-term --marketplace divaka/board-critter-term</div>
+        <div class="t-band">🧡 小怪獸想陪你，要叫牠出來嗎？ <span class="t-btn hot">好呀</span> <span class="t-btn">這次不用</span></div>
+      </div>
+      <h3><i>1</i>安裝、叫牠出來</h3>
+      <p>安裝後開新對話，輸入框上方問你，按「好呀」。之後也可以打 <code>/critter</code>。</p>
+    </li>
+    <li class="step">
+      <div class="shot pane">
+        <canvas data-act="type" data-cols="48" data-rows="18"></canvas>
+        <div class="p-bubble">🧡 改好一段了，耶！</div>
+        <div class="p-board">🎯 感謝別人 20 次<br>🤝 45 天沒聯絡小明<br>📈 IG 觀看 +12%</div>
+      </div>
+      <h3><i>2</i>上面陪你、下面三則小事</h3>
+      <p>上面是療癒區；下面木頭板是今天的一件該做的、一件生活的、一則好消息。</p>
+    </li>
+    <li class="step">
+      <div class="shot pane">
+        <canvas data-face="talk" data-cols="48" data-rows="18"></canvas>
+        <div class="p-eye"></div>
+        <div class="p-bubble">🗣 好呀，我們去九份！</div>
+        <div class="t-band small">👂 小怪獸在聽：現在說的話會給牠 <span class="t-btn">聊完了</span></div>
+      </div>
+      <h3><i>3</i>點眼睛聊天</h3>
+      <p>點牠眼睛 → 在輸入框說話或打字 → 牠回你，還會照做。再點一次眼睛結束。</p>
+    </li>
+    <li class="step">
+      <div class="shot pane">
+        <canvas data-place="kyoto" data-hour="17.5" data-cols="48" data-rows="18"></canvas>
+        <div class="p-btns"><span>✈ 出發</span><span>🏠 回家</span></div>
+        <div class="p-chip">📍台北 24°（19–26°）☀️ 降雨 10%　🇯🇵京都 12°</div>
+      </div>
+      <h3><i>4</i>出發、回家、看天氣</h3>
+      <p>左上 ✈ 隨機去一個地方、🏠 回台北。地上的天氣點一下看整天。</p>
+    </li>
+    <li class="step">
+      <div class="shot term">
+        <canvas data-act="stretch" data-cols="48" data-rows="14"></canvas>
+        <div class="t-band">🧡 工作 30 分鐘了，休息 5 分鐘再回來 <span class="t-btn hot">我去休息了</span> <span class="t-btn">再 10 分鐘</span></div>
+      </div>
+      <h3><i>5</i>每 30 分鐘叫你休息</h3>
+      <p>牠會跳出來、出聲、發通知。按「我去休息了」，5 分鐘內話送不出去。</p>
+    </li>
+    <li class="step">
+      <div class="shot term">
+        <div class="t-line">› 叫小怪獸跳舞</div>
+        <canvas data-act="dance" data-buddy="frog" data-cols="48" data-rows="16"></canvas>
+      </div>
+      <h3><i>6</i>叫牠表演</h3>
+      <p>跟 Claude 說「叫小怪獸跳舞」「去巴黎」，牠就表演 30 秒或飛過去。</p>
+    </li>
+  </ol>
+  <details class="more">
+    <summary>⚙️ 設定（/config）</summary>
+    <table>
+      <tr><th>工作多久要休息</th><td>預設 30 分鐘，0＝關掉</td></tr>
+      <tr><th>休息幾分鐘</th><td>預設 5 分鐘</td></tr>
+      <tr><th>小怪獸的聲音</th><td>本機 AI 嗓子叫不起來時改用的 Mac 語音；留空＝不出聲</td></tr>
+      <tr><th>自動抓城市／世界城市</th><td>用網路位置找你在哪、每次抽一個世界城市</td></tr>
+      <tr><th>多久提醒一次</th><td>閒著時隔多久提一件該做的事</td></tr>
+      <tr><th>開場詢問</th><td>開新對話時要不要先問</td></tr>
+    </table>
+  </details>
+</section>
+
+<!-- ===== 地點圖鑑 ===== -->
+<section id="places-sec" class="sec">
+  <h2>地點圖鑑 <small><span id="place-total"></span> 個</small></h2>
+  <div class="tabs">
+    <div class="seg"><button data-area="taipei" aria-pressed="true">🏙 台北 60</button><button data-area="world" aria-pressed="false">🌏 世界 30</button></div>
+    <div class="seg"><button data-gnight="day" aria-pressed="true">☀️ 白天</button><button data-gnight="night" aria-pressed="false">🌙 晚上</button></div>
+  </div>
+  <p class="tip">點一個，小怪獸就飛過去。</p>
+  <div id="places" class="grid places"></div>
+</section>
+
+<!-- ===== 事件圖鑑 ===== -->
+<section id="events-sec" class="sec">
+  <h2>事件圖鑑 <small><span id="event-total"></span> 個</small></h2>
+  <div class="tabs">
+    <div class="seg">
+      <button data-cat="work" aria-pressed="true">💻 陪你工作</button>
+      <button data-cat="sport" aria-pressed="false">🏸 運動</button>
+      <button data-cat="play" aria-pressed="false">🎮 玩</button>
+      <button data-cat="life" aria-pressed="false">🧋 生活</button>
+      <button data-cat="world" aria-pressed="false">🌦 天氣與地方</button>
+    </div>
+    <span class="tip" id="event-count"></span>
+  </div>
+  <p class="tip">滑過去會動，點一下小怪獸就表演。</p>
+  <div id="events" class="grid events"></div>
+</section>
+
+<!-- ===== 問答 ===== -->
+<section id="faq" class="sec faq">
+  <h2>問答</h2>
+  <details><summary>會不會很吵、一直打斷我？</summary><p>平常只在面板裡動，不出聲。只有休息提醒會出聲叫你；聊天時才講話。都可以在 /config 關掉。</p></details>
+  <details><summary>會不會很佔電腦資源？</summary><p>畫面是終端機的文字格子，幾乎不吃資源。牠的聲音用本機 AI 模型，只在你點眼睛聊天時才開（約 3GB 記憶體），聊完馬上關。</p></details>
+  <details><summary>我的資料會送去哪裡？</summary><p>天氣問 Open-Meteo（只送座標）；聊天走你自己的 Claude；聲音在你電腦上做。小怪獸不寫任何資料，要改東西一律交給 Claude、由你按 Enter。</p></details>
+  <details><summary>網頁版跟終端機版一樣嗎？</summary><p>畫面引擎、90 個地點、100 個事件都是同一份程式。網頁版的聊天不連 AI，只聽得懂表演、旅行和打招呼。</p></details>
+  <details><summary>怎麼安裝？</summary><p>程式放在私有 GitHub repo，需要作者邀請。收到邀請、電腦登入 GitHub 後，在 Claude Code 輸入：<br><code>/plugin install board-critter-term --marketplace divaka/board-critter-term</code></p></details>
+</section>
+
+<!-- ===== 版本 ===== -->
+<section class="sec log">
+  <h2>版本紀錄</h2>
+  <ul class="timeline">
+    <li><b>0.12</b>叫牠表演、旅行；✈ 出發＋🏠 回家</li>
+    <li><b>0.11</b>100 個隨機事件、42 種動作、10 個朋友</li>
+    <li><b>0.10</b>自己的聲音（本機 AI，聊天才開）</li>
+    <li><b>0.9</b>每 30 分鐘叫你休息</li>
+    <li><b>0.8</b>點眼睛聊天</li>
+    <li><b>0.7</b>90 個地點、當地天氣與時間</li>
+    <li><b>0.6</b>真實天氣、自動定位</li>
+    <li><b>0.5</b>一天四段景色、跟著對話說話</li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <div>
+    <h3>參考來源</h3>
+    <ul>
+      <li><a href="https://github.com/Nick-Captain-Lab" target="_blank" rel="noopener">Nick Captain Lab：board-critter（原作，MIT 授權）</a></li>
+      <li><a href="https://docs.claude.com/en/docs/claude-code/plugins" target="_blank" rel="noopener">Claude Code 外掛文件</a></li>
+      <li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo：免金鑰天氣 API（CC BY 4.0）</a></li>
+      <li><a href="https://github.com/QwenLM/Qwen3-TTS" target="_blank" rel="noopener">Qwen3-TTS：小怪獸的聲音模型（Apache-2.0）</a></li>
+      <li><a href="https://github.com/Blaizzy/mlx-audio" target="_blank" rel="noopener">mlx-audio：在 Mac 上跑語音模型</a></li>
+      <li><a href="https://github.com/ACh-K/Cubic-11" target="_blank" rel="noopener">俐方體 11 號（Cubic 11）：本頁標題字型</a></li>
+    </ul>
+  </div>
+  <p class="fine">非官方粉絲作品。小怪獸造型取自 Claude Code 的吉祥物 Clawd，相關名稱與造型屬於 Anthropic；本專案與 Anthropic 無關。<br>天氣資料來自 Open-Meteo.com。小怪獸的聲音由 AI 用文字描述設計，不是任何真人。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
