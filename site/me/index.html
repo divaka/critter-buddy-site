@@ -121,6 +121,7 @@ button,input{font:inherit;color:inherit}
 .row.ok .ck{background:var(--green);border-color:var(--green)}
 .row.ok .ck svg{opacity:1;transform:scale(1)}
 .tx{min-width:0}
+.note{font-size:13px;color:var(--ink3);margin-top:2px;line-height:1.5}
 .tx .t{word-break:break-word;outline:none;border-radius:6px;padding:1px 3px;margin:-1px -3px}
 .tx .t[contenteditable=true]{background:#fff;box-shadow:0 0 0 2px var(--orange)}
 .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:12px;color:var(--ink3)}
@@ -201,7 +202,7 @@ button,input{font:inherit;color:inherit}
     <a class="brand" href="../index.html" title="回到小怪獸夥伴介紹"><i>🧡</i>小怪獸</a>
     <span class="ttl">📋 特助與待辦提醒</span>
     <span class="sp"></span>
-    <span class="sync" id="sync" title="小怪獸上次把各專案待辦送上來的時間"><b></b><span>連線中…</span></span>
+    <span class="sync" id="sync" title="雲端連線狀態"><b></b><span>連線中…</span></span>
     <button class="btn sm ghost" id="logout">登出</button>
   </header>
   <main class="wrap">
@@ -227,17 +228,8 @@ button,input{font:inherit;color:inherit}
     <p class="hint">按 <kbd>Enter</kbd> 新增、<kbd>Shift</kbd>+<kbd>Enter</kbd> 換行、在任何地方按 <kbd>/</kbd> 開始打字。點文字可以直接改。</p>
     <div id="err"></div>
 
-    <div class="cols">
-      <div>
-        <section class="card" id="mineCard"></section>
-        <section class="card" id="doneCard"></section>
-      </div>
-      <div>
-        <section class="card" id="urgentCard"></section>
-        <section class="card" id="groupCard"></section>
-      </div>
-    </div>
-    <p class="foot" id="foot"></p>
+    <!-- 2026-12-06 使用者：「這邊就只要放我的待辦就好了」「很單純的 to-do」→ 拿掉先做這幾件、各專案與中心、今天完成 -->
+    <section class="card" id="mineCard"></section>
   </main>
 </div>
 <div class="toast" id="toast" role="status"><span></span></div>
@@ -311,7 +303,6 @@ else {
     // 即時同步：小怪獸那邊改了，這裡馬上看到
     unsub.push(onSnapshot(doc(db, COL, 'mine'), (s) => { mine = C.mergeTodos(mine, s.exists() ? s.data().items || [] : []); ui.online = true; ui.err = ''; render(); }, fail));
     unsub.push(onSnapshot(doc(db, COL, 'done'), (s) => { done = C.mergeDone(done, s.exists() ? s.data().map || {} : {}); render(); }, fail));
-    unsub.push(onSnapshot(doc(db, COL, 'feed'), (s) => { feed = s.exists() ? s.data() : null; render(); }, fail));
   });
   $('#googleBtn').addEventListener('click', async () => {
     $('#loginMsg').textContent = '';
@@ -408,7 +399,7 @@ function mineRow(t) {
   const [fi, fw] = FROM[t.from] || FROM.web;
   return `<div class="row" data-id="${t.id}">
     <button class="ck" data-act="fin" aria-label="完成">${CHECK}</button>
-    <div class="tx"><div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>
+    <div class="tx"><div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}
       <div class="meta">${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span></div></div>
     <div class="acts">
       <button class="ic star ${t.star ? 'on' : ''}" data-act="star" title="${t.star ? '取消重要' : '標成重要'}">${t.star ? '★' : '☆'}</button>
@@ -429,7 +420,8 @@ const empty = (face, text) => `<div class="empty"><span style="width:64px;displa
 
 function render() {
   if ($('#app').hidden) return;
-  const m = C.model({ mine, done, feed, now: now() });
+  // 只看我的待辦（各專案、打勾紀錄都不算）
+  const m = C.model({ mine, done: {}, feed: null, now: now() });
   const cheering = now() < ui.cheerUntil;
 
   // 首屏
@@ -439,7 +431,7 @@ function render() {
   else if (!cheering) host.firstChild.innerHTML = critterSvg(face);
   if (!(ui.lineUntil > now())) {
     $('#say').textContent = m.focusN === 0
-      ? (m.doneN > 0 ? `今天的焦點都清空了，去玩吧 🎉` : '今天沒有急事。挑一件專案的來做？')
+      ? (m.doneN > 0 ? `今天的都做完了，去玩吧 🎉` : '目前沒有待辦，好輕鬆～')
       : m.doneN === 0 ? (m.star.length ? `先從 ⭐「${m.star[0].text.slice(0, 14)}」開始？` : '挑一件最小的先做～')
       : `做了 ${m.doneN} 件，焦點還剩 ${m.focusN} 件`;
   }
@@ -447,9 +439,7 @@ function render() {
   $('#stats').innerHTML = [
     `<span class="chip">⭐ 重要 <b>${m.star.length}</b></span>`,
     dueToday ? `<span class="chip hot">📅 今天到期 <b>${dueToday}</b></span>` : '',
-    `<span class="chip">🔥 急事 <b>${m.urgent.length}</b></span>`,
-    `<span class="chip">📌 我的 <b>${m.open.length}</b></span>`,
-    `<span class="chip">📂 各專案 <b>${m.groups.reduce((n, g) => n + g.items.length, 0)}</b></span>`,
+    `<span class="chip">📌 待辦 <b>${m.open.length}</b></span>`,
   ].join('');
   const pct = m.total ? m.doneN / m.total : 1;
   const R = 52, L = 2 * Math.PI * R;
@@ -464,33 +454,11 @@ function render() {
     ${m.star.length ? `<div class="sub">⭐ 重要</div>${m.star.map(mineRow).join('')}` : ''}
     ${m.rest.length ? `${m.star.length ? '<div class="sub">其他</div>' : ''}${m.rest.map(mineRow).join('')}` : ''}`;
 
-  // 今天完成
-  const doneFeed = Object.entries(done).filter(([, at]) => C.ymd(at) === C.ymd(now()));
-  const fItem = (id) => feed?.items?.find((i) => i.id === id);
-  $('#doneCard').innerHTML = `<div class="ch"><h2>✅ 今天完成</h2><span class="n">${m.doneN}</span></div>
-    ${m.doneN === 0 ? '<div class="muted" style="font-size:13.5px;padding:2px 4px 8px">做完一件就會出現在這裡。</div>' : `<div class="donebar">
-      ${m.doneMine.map((t) => `<span class="dchip">${esc(t.text.slice(0, 22))}<button data-undo="${t.id}" title="還沒做完">↺</button></span>`).join('')}
-      ${doneFeed.map(([id]) => `<span class="dchip">${esc((fItem(id)?.line || "各專案的一件").slice(0, 22))}<button data-fundo="${esc(id)}" title="還沒做完">↺</button></span>`).join('')}
-    </div>`}`;
-
-  // 先做這幾件
-  $('#urgentCard').innerHTML = `<div class="ch"><h2>🔥 先做這幾件</h2><span class="n">${m.urgent.length}</span></div>
-    ${m.urgent.length ? m.urgent.map((i) => feedRow(i, `${i.icon} ${feed?.platforms?.find((p) => p.id === i.platform)?.name || ''}`)).join('') : empty('happy', '沒有急事 🍵')}`;
-
-  // 各專案
-  $('#groupCard').innerHTML = `<div class="ch"><h2>📂 各專案與中心</h2><span class="n">${m.groups.reduce((n, g) => n + g.items.length, 0)}</span></div>
-    ${!feed ? empty('sleep', '小怪獸還沒把各專案的待辦送上來。<br>在 Claude Code 叫出小怪獸，牠巡完就會同步。') : ''}
-    ${m.groups.map((g) => `<div class="grp ${ui.open.has(g.id) ? 'open' : ''}" data-g="${esc(g.id)}">
-      <button class="gh" data-act="grp"><span class="gi">${g.icon}</span><span><span class="gn">${esc(g.name)}</span></span><span class="gp">${ui.open.has(g.id) ? '' : esc(g.items[0].line)}</span><span class="gc">${g.items.length}</span><span class="ar">›</span></button>
-      <div class="gb"><div>${g.items.map((i) => feedRow(i, i.title && !i.line.includes(i.title) && i.title !== g.name ? esc(i.title) : '')).join('')}</div></div>
-    </div>`).join('')}`;
-
   // 同步狀態
   const s = $('#sync');
   s.classList.toggle('off', !ui.online);
-  s.querySelector('span').textContent = DEMO ? '示範資料' : !ui.online ? '離線' : feed?.at ? `小怪獸 ${ago(feed.at)}同步` : '已連線';
+  s.querySelector('span').textContent = DEMO ? '示範資料' : !ui.online ? '離線' : '已連線';
   $('#err').innerHTML = ui.err ? `<div class="err">${esc(ui.err)}</div>` : '';
-  $('#foot').innerHTML = `<span>「做了」各專案待辦＝記 30 天不再出現，不會寫回原本的平台</span><span>隱私類（保險、稅務、財務、健康）不會送上來</span>`;
 }
 function ago(t) {
   const m = Math.round((now() - t) / 60000);
