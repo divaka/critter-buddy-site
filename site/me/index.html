@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>特助與待辦提醒 · 小怪獸夥伴</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%233b2f27'/%3E%3Crect x='3' y='4' width='10' height='8' fill='%23d97757'/%3E%3Crect x='5' y='6' width='2' height='2' fill='%23fff'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23fff'/%3E%3Crect x='4' y='12' width='2' height='2' fill='%23b85c3e'/%3E%3Crect x='10' y='12' width='2' height='2' fill='%23b85c3e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<!-- 特助與待辦提醒（2026-12-06 從彭其捷中心 todo/ 搬來，改放個人網站）。
+     使用者：「小怪獸就是我的特助」「整合回我自己的特助頁，放到我自己的個人網站」「資料庫的位置也換成個人的」。
+     跟小怪獸夥伴（Claude Code 側邊面板，board-critter-term）的「📋 特助」同步，資料在個人 Firebase ai-foxfirejack-dashboard：
+       critter/mine  我的待辦（兩邊都會寫，同一件取最後修改的，刪掉留墓碑）
+       critter/done  各專案待辦按過「做了」（30 天）
+       critter/feed  小怪獸巡回來的各專案待辦快照（唯讀；保險、稅務、財務、健康不放）
+     登入：個人專案自己的 Google 登入（app 名稱 'fox-critter'，跟公司、健康儀表板的登入各存各的）；
+     這頁在公開 repo，只放程式不放資料；本人判斷用 email 的 SHA-256，真正擋人的是 Firestore 規則。 -->
+<style>
+:root{
+  --bg:#f6efe3; --paper:#fffaf2; --ink:#2f2620; --ink2:#5d5047; --ink3:#9a8b7e; --line:#eadfce; --line2:#dccbb3;
+  --wood:#3b2f27; --wood2:#54443a; --cream:#fff8ee; --orange:#d97757; --orange2:#b85c3e; --gold:#ffd27a; --gold2:#e8a93a;
+  --green:#5b8c5a; --green2:#9be08f; --rose:#c8553d; --sky:#8ec5ff;
+  --mono:"JetBrains Mono",ui-monospace,monospace; --r:18px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);line-height:1.6;font-size:15px;
+  background:radial-gradient(1000px 520px at 90% -12%,rgba(255,210,122,.35),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(217,119,87,.14),transparent 60%),var(--bg)}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--ink3)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--paper);border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:700;text-decoration:none;transition:transform .12s,background .12s}
+.btn:hover{background:#fff}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.pri:hover{background:var(--orange2)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:10px}
+.btn.ghost{background:transparent;border-color:transparent}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* 登入 */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate .box{width:min(400px,100%);text-align:center}
+.gate h1{font-size:30px;font-weight:900;margin:10px 0 4px}
+.gate form{margin-top:18px;display:grid;gap:12px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.gate .gform{margin-top:18px;display:grid;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.f{display:grid;gap:4px;font-size:13px;color:var(--ink2)}
+.f input{border:1px solid var(--line2);border-radius:10px;padding:9px 11px;background:#fff;width:100%}
+.msg{color:var(--rose);font-size:13px;min-height:1em}
+.brand{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;color:inherit}
+.brand i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--wood);color:var(--gold);font-weight:900}
+
+/* 版面 */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100vw - 1100px)/2));background:rgba(246,239,227,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .ttl{font-weight:900;font-size:16px}
+.top .sp{flex:1}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.sync b{width:8px;height:8px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 3px rgba(155,224,143,.3)}
+.sync.off b{background:var(--ink3);box-shadow:none}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 80px}
+
+/* 首屏：木頭留言板＋像素小怪獸 */
+.hero{position:relative;overflow:hidden;border-radius:26px;background:var(--wood);color:var(--cream);padding:26px 28px;display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;
+  box-shadow:0 18px 40px -24px rgba(59,47,39,.7);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 46px),linear-gradient(180deg,#43352c,#3b2f27 60%,#342922)}
+.hero:after{content:"";position:absolute;inset:auto 0 0 0;height:16px;background:linear-gradient(180deg,#6aa35e,#4f8a46);box-shadow:inset 0 3px 0 #86c472}
+.stage{position:relative;width:176px;height:150px;display:grid;place-items:end center;padding-bottom:16px}
+.critter{width:144px;image-rendering:pixelated;animation:bob 2.4s steps(2) infinite;transform-origin:50% 100%}
+.critter.jump{animation:jump .7s cubic-bezier(.3,1.6,.5,1) 2}
+@keyframes bob{50%{transform:translateY(3px) scaleY(.97)}}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-34px) rotate(-4deg)}60%{transform:translateY(-30px) rotate(4deg)}}
+.bubble{position:relative;background:var(--cream);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:700;font-size:17px;max-width:420px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.bubble:before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right-color:var(--cream);border-left:0}
+.hero h1{margin:0 0 10px;font-size:13px;letter-spacing:.14em;color:var(--gold);font-weight:900}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:rgba(255,248,238,.09);border:1px solid rgba(255,248,238,.14);font-size:13px;color:var(--cream)}
+.chip b{font-family:var(--mono)}
+.chip.hot{background:rgba(200,85,61,.25);border-color:rgba(255,138,115,.4)}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.15}
+.ring .c b{font-family:var(--mono);font-size:30px;color:var(--gold)}
+.ring .c small{font-size:11.5px;color:#d8c8b4;letter-spacing:.08em}
+.ring circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.streak{position:absolute;right:20px;top:16px;font-size:13px;color:#ffb39f;font-weight:700}
+
+/* 新增 */
+.add{margin:20px 0 6px;display:flex;gap:8px;align-items:stretch;background:var(--paper);border:2px solid var(--line2);border-radius:20px;padding:8px;box-shadow:0 10px 24px -18px rgba(59,47,39,.6);transition:border-color .15s}
+.add:focus-within{border-color:var(--orange)}
+.add textarea{flex:1;border:0;background:transparent;resize:none;padding:10px 12px;font-size:16.5px;min-height:46px;max-height:180px;outline:none;font-family:inherit}
+.add .opt{display:flex;gap:6px;align-items:center}
+.tog{border:1px solid var(--line2);background:#fff;border-radius:12px;height:42px;min-width:42px;display:grid;place-items:center;cursor:pointer;font-size:18px;transition:all .15s}
+.tog.on{background:var(--gold);border-color:var(--gold2)}
+.tog input{position:absolute;opacity:0;pointer-events:none;width:0}
+.date{position:relative;border:1px solid var(--line2);background:#fff;border-radius:12px;height:42px;display:flex;align-items:center;gap:4px;padding:0 10px;font-size:13px;color:var(--ink2);cursor:pointer}
+.date input{border:0;background:transparent;font-size:13px;width:118px}
+.hint{font-size:12.5px;color:var(--ink3);margin:0 6px 18px}
+.hint kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+
+/* 兩欄 */
+.cols{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 18px 12px;box-shadow:0 1px 0 rgba(59,47,39,.04)}
+.card+.card{margin-top:16px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.ch h2{margin:0;font-size:17px;font-weight:900}
+.ch .n{font-family:var(--mono);font-size:12.5px;color:var(--ink3);background:var(--bg);border-radius:99px;padding:1px 8px}
+.ch .sp{flex:1}
+.sub{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--gold2);margin:12px 0 2px}
+
+/* 一列 */
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 6px;border-radius:12px;transition:background .15s,opacity .35s,transform .35s}
+.row:hover{background:#fbf3e6}
+.row.gone{opacity:0;transform:translateX(26px)}
+.ck{width:24px;height:24px;border-radius:8px;border:2px solid var(--line2);background:#fff;cursor:pointer;display:grid;place-items:center;transition:all .15s;padding:0}
+.ck:hover{border-color:var(--green);background:#f1f8ee}
+.ck svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:all .2s cubic-bezier(.3,1.6,.5,1)}
+.row.ok .ck{background:var(--green);border-color:var(--green)}
+.row.ok .ck svg{opacity:1;transform:scale(1)}
+.tx{min-width:0}
+.tx .t{word-break:break-word;outline:none;border-radius:6px;padding:1px 3px;margin:-1px -3px}
+.tx .t[contenteditable=true]{background:#fff;box-shadow:0 0 0 2px var(--orange)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:12px;color:var(--ink3)}
+.tag{display:inline-flex;align-items:center;gap:3px;border-radius:7px;padding:0 6px;background:var(--bg)}
+.tag.late{background:#fbe1d9;color:var(--rose);font-weight:700}
+.tag.today{background:#fff0c9;color:#9a6a10;font-weight:700}
+.acts{display:flex;gap:2px;opacity:.45;transition:opacity .15s}
+.row:hover .acts,.row:focus-within .acts{opacity:1}
+.ic{border:0;background:transparent;cursor:pointer;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;color:var(--ink2);text-decoration:none}
+.ic:hover{background:var(--bg)}
+.ic.star.on{color:var(--gold2)}
+.hot{color:var(--rose);font-weight:900;font-size:12px;margin-right:4px}
+
+/* 分組 */
+.grp{border-top:1px dashed var(--line);padding:4px 0}
+.grp:first-of-type{border-top:0}
+.gh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;cursor:pointer;padding:9px 6px;border-radius:12px;text-align:left}
+.gh:hover{background:#fbf3e6}
+.gh .gi{width:34px;height:34px;border-radius:11px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+.gh .gn{font-weight:700}
+.gh .gp{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.gh .gc{font-family:var(--mono);font-size:12px;background:var(--wood);color:var(--gold);border-radius:99px;padding:1px 8px;flex:none}
+.gh .ar{transition:transform .2s;color:var(--ink3)}
+.grp.open .gh .ar{transform:rotate(90deg)}
+.gb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.grp.open .gb{grid-template-rows:1fr}
+.gb>div{overflow:hidden;padding-left:12px}
+
+/* 空 */
+.empty{display:grid;justify-items:center;gap:6px;padding:16px 8px 12px;color:var(--ink3);font-size:13.5px;text-align:center}
+.empty svg{width:64px;image-rendering:pixelated;opacity:.9}
+
+/* 今天完成 */
+.donebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dchip{display:inline-flex;align-items:center;gap:5px;background:#eef6ea;color:#3d6b3c;border-radius:99px;padding:3px 10px;font-size:12.5px;text-decoration:line-through;text-decoration-color:rgba(61,107,60,.4)}
+.dchip button{border:0;background:transparent;cursor:pointer;color:#3d6b3c;text-decoration:none;font-size:12px;padding:0 0 0 2px}
+
+/* 彩帶 */
+.boom{position:fixed;pointer-events:none;z-index:50;width:8px;height:8px;border-radius:2px;animation:boom .9s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--wood);color:var(--cream);border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center;transition:all .25s;z-index:60;font-size:14px;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast button{border:0;background:var(--gold);color:var(--wood);border-radius:9px;padding:4px 10px;font-weight:900;cursor:pointer}
+.err{background:#fbe1d9;color:var(--rose);border-radius:14px;padding:10px 14px;margin:14px 0 0;font-size:13.5px}
+.foot{margin-top:26px;font-size:12.5px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:center}
+
+@media (max-width:860px){
+  .cols{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:22px 18px 30px;gap:12px}
+  .bubble:before{display:none}
+  .stats{justify-content:center}
+  .ring{width:112px;height:112px}
+  .add{flex-wrap:wrap}
+  .add textarea{flex-basis:100%}
+  .add .opt{flex:1;justify-content:flex-end}
+  .acts{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="gate" id="gate" hidden>
+  <div class="box">
+    <a class="brand" href="../index.html"><i>🧡</i>小怪獸夥伴</a>
+    <div id="gateCritter" style="margin-top:18px"></div>
+    <h1>特助與待辦提醒</h1>
+    <p class="muted">小怪獸是你的特助：幫你記事、巡各專案、提醒重要的事。只有本人能登入。</p>
+    <div class="gform">
+      <button class="btn pri" type="button" id="googleBtn" style="justify-content:center;width:100%">用 Google 帳號登入</button>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <a class="brand" href="../index.html" title="回到小怪獸夥伴介紹"><i>🧡</i>小怪獸</a>
+    <span class="ttl">📋 特助與待辦提醒</span>
+    <span class="sp"></span>
+    <span class="sync" id="sync" title="小怪獸上次把各專案待辦送上來的時間"><b></b><span>連線中…</span></span>
+    <button class="btn sm ghost" id="logout">登出</button>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-label="今天">
+      <div class="stage"><div id="critter"></div></div>
+      <div>
+        <h1>TODAY · 今天的焦點</h1>
+        <div class="bubble" id="say">…</div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="ring" id="ring"></div>
+      <div class="streak" id="streak"></div>
+    </section>
+
+    <form class="add" id="addForm" autocomplete="off">
+      <textarea id="addText" rows="1" placeholder="新增一件重要的事…（多件用換行或「、」分開）" aria-label="新增待辦"></textarea>
+      <div class="opt">
+        <label class="tog" id="starTog" title="標成重要"><input type="checkbox" id="addStar">⭐</label>
+        <label class="date" title="期限">📅<input type="date" id="addDue" aria-label="期限"></label>
+        <button class="btn pri" type="submit">新增</button>
+      </div>
+    </form>
+    <p class="hint">按 <kbd>Enter</kbd> 新增、<kbd>Shift</kbd>+<kbd>Enter</kbd> 換行、在任何地方按 <kbd>/</kbd> 開始打字。點文字可以直接改。</p>
+    <div id="err"></div>
+
+    <div class="cols">
+      <div>
+        <section class="card" id="mineCard"></section>
+        <section class="card" id="doneCard"></section>
+      </div>
+      <div>
+        <section class="card" id="urgentCard"></section>
+        <section class="card" id="groupCard"></section>
+      </div>
+    </div>
+    <p class="foot" id="foot"></p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"><span></span></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
+import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
+import * as C from './todo-core.mjs';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEMO = new URLSearchParams(location.search).has('demo');
+const COL = 'critter';
+/* 本人 email 的 SHA-256（公開 repo 不寫明文 email；真正擋人的是 Firestore 規則） */
+const OWNER_SHA256 = 'bebda690583e2ff4a006f42a7774fb82ec9b4fda55b8207775a79831d7bdec15';
+const sha256 = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const isOwner = async (u) => !!u && !!u.emailVerified && (await sha256((u.email || '').toLowerCase())) === OWNER_SHA256;
+const FROM = { me: ['🐾', '在小怪獸面板加的'], claude: ['🤖', 'Claude 幫你加的'], web: ['🌐', '在這頁加的'] };
+
+let mine = [];         // 我的待辦（含墓碑）
+let done = {};         // 各專案待辦按過做了
+let feed = null;       // 小怪獸送上來的快照
+let db = null;
+const ui = { open: new Set(['projects']), showDone: false, err: '', online: false, cheerUntil: 0, lastLine: '' };
+
+/* ═══════════ 像素小怪獸（跟面板同一隻：身體 16×9＋腳） ═══════════ */
+const BODY = ['....OOOOOOOO....', '..OOOHOOOOOOOO..', '.OOHOOOOOOOOOOO.', '.OOOOOOOOOOOOOO.', 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', '.OOOOOOOOOOOOOO.', '.OOOOOOOOOOOOOO.', '..OOOOOOOOOOOO..'];
+const PAL = { O: '#d97757', H: '#f0a283', D: '#b85c3e', E: '#2a2a2a', W: '#ffffff', P: '#ff8fa3', M: '#7a3426', r: '#ff5c7a', k: '#2f3036', Y: '#f5c542', b: '#8a5a3b' };
+function critterSvg(face = 'open', prop = 'clip') {
+  const px = [];
+  BODY.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && px.push([x, y, c])));
+  for (const lx of [3, 5, 10, 12]) for (let ly = 9; ly < 11; ly++) px.push([lx, ly, 'D']);
+  for (const x of [4, 10]) {
+    if (face === 'happy') px.push([x, 3, 'E'], [x + 1, 3, 'E'], [x - 1, 4, 'E'], [x + 2, 4, 'E']);
+    else if (face === 'sleep') px.push([x, 4, 'E'], [x + 1, 4, 'E']);
+    else px.push([x, 3, 'W'], [x + 1, 3, 'E'], [x, 4, 'E'], [x + 1, 4, 'E']);
+  }
+  px.push([2, 5, 'P'], [3, 5, 'P'], [12, 5, 'P'], [13, 5, 'P']);
+  if (face === 'happy') px.push([7, 5, 'M'], [8, 5, 'M'], [7, 6, 'r'], [8, 6, 'r']);
+  else px.push([7, 6, 'M'], [8, 6, 'M']);
+  // 手上的板夾
+  let w = 16;
+  if (prop === 'clip') {
+    w = 21;
+    const clip = ['.kkk.', 'bYYYb', 'bWWWb', 'bWkWb', 'bWWWb', 'bWkWb', 'bbbbb'];
+    clip.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && px.push([16 + x, 2 + y, c])));
+  }
+  return `<svg viewBox="0 0 ${w} 11" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${px.map(([x, y, c]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`).join('')}</svg>`;
+}
+const smallCritter = (face) => critterSvg(face, '');
+
+/* ═══════════ 登入與資料 ═══════════ */
+$('#gateCritter').innerHTML = `<div style="width:120px;margin:auto">${critterSvg('open')}</div>`;
+if (DEMO) setTimeout(() => { loadDemo(); ui.online = true; show(); });
+else {
+  // 個人 Firebase 專案（網頁設定，設計上公開）
+  const app = initializeApp({
+    apiKey: 'AIzaSyChfsQebEibaqrq3kIL7q7kFcVEIsiI0KU', authDomain: 'ai-foxfirejack-dashboard.firebaseapp.com',
+    projectId: 'ai-foxfirejack-dashboard', appId: '1:749019559642:web:3f5eb74c5fb7caeab917e3',
+  }, 'fox-critter');
+  const auth = getAuth(app); db = getFirestore(app);
+  let unsub = [];
+  onAuthStateChanged(auth, async (u) => {
+    if (u && !(await isOwner(u))) { signOut(auth); $('#loginMsg').textContent = '這頁只有本人能登入。'; return; }
+    $('#gate').hidden = !!u; $('#app').hidden = !u;
+    unsub.forEach((f) => f()); unsub = [];
+    if (!u) return;
+    show();
+    const fail = (e) => { ui.err = '讀不到資料：' + (e.code || e.message) + '（rules 還沒部署，或這個帳號沒有權限）'; ui.online = false; render(); };
+    // 即時同步：小怪獸那邊改了，這裡馬上看到
+    unsub.push(onSnapshot(doc(db, COL, 'mine'), (s) => { mine = C.mergeTodos(mine, s.exists() ? s.data().items || [] : []); ui.online = true; ui.err = ''; render(); }, fail));
+    unsub.push(onSnapshot(doc(db, COL, 'done'), (s) => { done = C.mergeDone(done, s.exists() ? s.data().map || {} : {}); render(); }, fail));
+    unsub.push(onSnapshot(doc(db, COL, 'feed'), (s) => { feed = s.exists() ? s.data() : null; render(); }, fail));
+  });
+  $('#googleBtn').addEventListener('click', async () => {
+    $('#loginMsg').textContent = '';
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { $('#loginMsg').textContent = '登入失敗：' + (err.code || err.message); }
+  });
+  $('#logout').onclick = () => signOut(auth);
+}
+
+let saveT = null;
+function save(which = 'mine') {
+  if (DEMO || !db) return;
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, COL, 'mine'), { items: C.mergeTodos(mine, [], Date.now()), updatedAt: Date.now(), by: 'web' });
+      if (which === 'done') await setDoc(doc(db, COL, 'done'), { map: done, updatedAt: Date.now(), by: 'web' });
+    } catch (e) { ui.err = '存檔失敗：' + (e.code || e.message); render(); }
+  }, which === 'done' ? 0 : 350);
+}
+
+function show() { $('#gate').hidden = true; $('#app').hidden = false; render(); }
+
+/* ═══════════ 動作 ═══════════ */
+const now = () => Date.now();
+function addFromInput() {
+  const texts = C.parseTodoText($('#addText').value);
+  if (!texts.length) { $('#addText').focus(); return; }
+  const star = $('#addStar').checked, due = $('#addDue').value || undefined;
+  const t0 = now();
+  texts.forEach((t, i) => mine.push(C.newTodo(t, t0 + i, { ...(star ? { star: true } : {}), ...(due ? { due } : {}) })));
+  $('#addText').value = ''; autosize();
+  save(); render();
+  toast(`記下 ${texts.length} 件${star ? '（重要）' : ''}`);
+  say(texts.length > 1 ? `收到 ${texts.length} 件，我幫你排好了！` : `記下了：「${texts[0].slice(0, 16)}」`);
+}
+const patch = (id, p) => { mine = mine.map((t) => (t.id === id ? { ...t, ...p, u: now() } : t)); save(); render(); };
+function finishMine(id, el) {
+  const t = mine.find((x) => x.id === id);
+  if (!t) return;
+  if (t.doneAt) { patch(id, { doneAt: undefined }); return; }
+  celebrate(el, t.text);
+  const row = el.closest('.row');
+  row.classList.add('ok');
+  setTimeout(() => { row.classList.add('gone'); setTimeout(() => patch(id, { doneAt: now() }), 280); }, 380);
+}
+function finishFeed(id, el) {
+  const it = feed?.items?.find((i) => i.id === id);
+  celebrate(el, it?.line || '');
+  const row = el.closest('.row');
+  row.classList.add('ok');
+  setTimeout(() => { row.classList.add('gone'); setTimeout(() => { done = { ...done, [id]: now() }; save('done'); render(); }, 280); }, 380);
+}
+function undoFeed(id) { const d = { ...done }; delete d[id]; done = d; if (!DEMO && db) setDoc(doc(db, COL, 'done'), { map: done, updatedAt: now(), by: 'web' }); render(); }
+function remove(id) {
+  const t = mine.find((x) => x.id === id);
+  patch(id, { deleted: true });
+  toast(`刪掉「${t.text.slice(0, 14)}」`, () => patch(id, { deleted: false }));
+}
+
+/* ═══════════ 回饋 ═══════════ */
+function celebrate(el, text) {
+  ui.cheerUntil = now() + 2600;
+  const r = el.getBoundingClientRect();
+  const colors = ['#ffd27a', '#d97757', '#9be08f', '#8ec5ff', '#ff8fa3'];
+  for (let i = 0; i < 22; i++) {
+    const b = document.createElement('i');
+    b.className = 'boom';
+    const a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+    b.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;background:${colors[i % colors.length]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d - 30}px;--r:${Math.random() * 540}deg`;
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 950);
+  }
+  const c = $('#critter .critter');
+  if (c) { c.classList.remove('jump'); void c.offsetWidth; c.classList.add('jump'); c.innerHTML = critterSvg('happy'); }
+  const lines = ['做完一件了，好棒！', '耶～又少一件！', '你超有效率欸', '小怪獸幫你蓋章 ✓', '這件搞定，喝口水吧'];
+  say(`${lines[Math.floor(Math.random() * lines.length)]}${text ? `（${text.slice(0, 12)}）` : ''}`);
+  setTimeout(render, 2700);
+}
+function say(line) { ui.lastLine = line; ui.lineUntil = now() + 3200; $('#say').textContent = line; }
+let toastT = null;
+function toast(msg, undo) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button type="button">復原</button>' : ''}`;
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.classList.remove('on'); };
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), undo ? 6000 : 2400);
+}
+
+/* ═══════════ 畫面 ═══════════ */
+const CHECK = '<svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function mineRow(t) {
+  const dl = C.dueLabel(t.due, now()), n = C.daysLeft(t.due, now());
+  const [fi, fw] = FROM[t.from] || FROM.web;
+  return `<div class="row" data-id="${t.id}">
+    <button class="ck" data-act="fin" aria-label="完成">${CHECK}</button>
+    <div class="tx"><div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>
+      <div class="meta">${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span></div></div>
+    <div class="acts">
+      <button class="ic star ${t.star ? 'on' : ''}" data-act="star" title="${t.star ? '取消重要' : '標成重要'}">${t.star ? '★' : '☆'}</button>
+      <label class="ic" title="改期限" style="position:relative">📅<input type="date" data-act="due" value="${t.due || ''}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+      <button class="ic" data-act="del" title="刪掉">🗑</button>
+    </div>
+  </div>`;
+}
+function feedRow(i, sub = '') {
+  return `<div class="row" data-fid="${esc(i.id)}">
+    <button class="ck" data-act="ffin" aria-label="做了">${CHECK}</button>
+    <div class="tx"><div class="t">${i.urgency >= 3 ? '<span class="hot">急</span>' : ''}${esc(i.line)}</div>
+      ${sub ? `<div class="meta"><span class="tag">${sub}</span></div>` : ''}</div>
+    <div class="acts">${i.url ? `<a class="ic" href="${esc(i.url)}" target="_blank" rel="noopener" title="打開">↗</a>` : ''}</div>
+  </div>`;
+}
+const empty = (face, text) => `<div class="empty"><span style="width:64px;display:block">${smallCritter(face)}</span>${text}</div>`;
+
+function render() {
+  if ($('#app').hidden) return;
+  const m = C.model({ mine, done, feed, now: now() });
+  const cheering = now() < ui.cheerUntil;
+
+  // 首屏
+  const face = cheering ? 'happy' : m.focusN === 0 ? 'happy' : 'open';
+  const host = $('#critter');
+  if (!host.firstChild) host.innerHTML = `<div class="critter">${critterSvg(face)}</div>`;
+  else if (!cheering) host.firstChild.innerHTML = critterSvg(face);
+  if (!(ui.lineUntil > now())) {
+    $('#say').textContent = m.focusN === 0
+      ? (m.doneN > 0 ? `今天的焦點都清空了，去玩吧 🎉` : '今天沒有急事。挑一件專案的來做？')
+      : m.doneN === 0 ? (m.star.length ? `先從 ⭐「${m.star[0].text.slice(0, 14)}」開始？` : '挑一件最小的先做～')
+      : `做了 ${m.doneN} 件，焦點還剩 ${m.focusN} 件`;
+  }
+  const dueToday = m.open.filter((t) => t.due && C.daysLeft(t.due, now()) <= 0).length;
+  $('#stats').innerHTML = [
+    `<span class="chip">⭐ 重要 <b>${m.star.length}</b></span>`,
+    dueToday ? `<span class="chip hot">📅 今天到期 <b>${dueToday}</b></span>` : '',
+    `<span class="chip">🔥 急事 <b>${m.urgent.length}</b></span>`,
+    `<span class="chip">📌 我的 <b>${m.open.length}</b></span>`,
+    `<span class="chip">📂 各專案 <b>${m.groups.reduce((n, g) => n + g.items.length, 0)}</b></span>`,
+  ].join('');
+  const pct = m.total ? m.doneN / m.total : 1;
+  const R = 52, L = 2 * Math.PI * R;
+  $('#ring').innerHTML = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,248,238,.12)" stroke-width="12"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#9be08f" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - pct)}"/></svg>
+    <div class="c"><div><b>${m.doneN}</b><span class="num" style="color:#d8c8b4">／${m.total}</span><br><small>今天完成</small></div></div>`;
+  $('#streak').textContent = m.streak > 0 ? `🔥 連續 ${m.streak} 天` : '';
+
+  // 我的待辦
+  $('#mineCard').innerHTML = `<div class="ch"><h2>📌 我的待辦</h2><span class="n">${m.open.length}</span><span class="sp"></span></div>
+    ${m.open.length === 0 ? empty('happy', '還沒有。在上面打一件重要的事吧！<br>也可以在小怪獸面板按「＋ 新增」，或跟 Claude 說「幫我記一下」。') : ''}
+    ${m.star.length ? `<div class="sub">⭐ 重要</div>${m.star.map(mineRow).join('')}` : ''}
+    ${m.rest.length ? `${m.star.length ? '<div class="sub">其他</div>' : ''}${m.rest.map(mineRow).join('')}` : ''}`;
+
+  // 今天完成
+  const doneFeed = Object.entries(done).filter(([, at]) => C.ymd(at) === C.ymd(now()));
+  const fItem = (id) => feed?.items?.find((i) => i.id === id);
+  $('#doneCard').innerHTML = `<div class="ch"><h2>✅ 今天完成</h2><span class="n">${m.doneN}</span></div>
+    ${m.doneN === 0 ? '<div class="muted" style="font-size:13.5px;padding:2px 4px 8px">做完一件就會出現在這裡。</div>' : `<div class="donebar">
+      ${m.doneMine.map((t) => `<span class="dchip">${esc(t.text.slice(0, 22))}<button data-undo="${t.id}" title="還沒做完">↺</button></span>`).join('')}
+      ${doneFeed.map(([id]) => `<span class="dchip">${esc((fItem(id)?.line || "各專案的一件").slice(0, 22))}<button data-fundo="${esc(id)}" title="還沒做完">↺</button></span>`).join('')}
+    </div>`}`;
+
+  // 先做這幾件
+  $('#urgentCard').innerHTML = `<div class="ch"><h2>🔥 先做這幾件</h2><span class="n">${m.urgent.length}</span></div>
+    ${m.urgent.length ? m.urgent.map((i) => feedRow(i, `${i.icon} ${feed?.platforms?.find((p) => p.id === i.platform)?.name || ''}`)).join('') : empty('happy', '沒有急事 🍵')}`;
+
+  // 各專案
+  $('#groupCard').innerHTML = `<div class="ch"><h2>📂 各專案與中心</h2><span class="n">${m.groups.reduce((n, g) => n + g.items.length, 0)}</span></div>
+    ${!feed ? empty('sleep', '小怪獸還沒把各專案的待辦送上來。<br>在 Claude Code 叫出小怪獸，牠巡完就會同步。') : ''}
+    ${m.groups.map((g) => `<div class="grp ${ui.open.has(g.id) ? 'open' : ''}" data-g="${esc(g.id)}">
+      <button class="gh" data-act="grp"><span class="gi">${g.icon}</span><span><span class="gn">${esc(g.name)}</span></span><span class="gp">${ui.open.has(g.id) ? '' : esc(g.items[0].line)}</span><span class="gc">${g.items.length}</span><span class="ar">›</span></button>
+      <div class="gb"><div>${g.items.map((i) => feedRow(i, i.title && !i.line.includes(i.title) && i.title !== g.name ? esc(i.title) : '')).join('')}</div></div>
+    </div>`).join('')}`;
+
+  // 同步狀態
+  const s = $('#sync');
+  s.classList.toggle('off', !ui.online);
+  s.querySelector('span').textContent = DEMO ? '示範資料' : !ui.online ? '離線' : feed?.at ? `小怪獸 ${ago(feed.at)}同步` : '已連線';
+  $('#err').innerHTML = ui.err ? `<div class="err">${esc(ui.err)}</div>` : '';
+  $('#foot').innerHTML = `<span>「做了」各專案待辦＝記 30 天不再出現，不會寫回原本的平台</span><span>隱私類（保險、稅務、財務、健康）不會送上來</span>`;
+}
+function ago(t) {
+  const m = Math.round((now() - t) / 60000);
+  return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : m < 1440 ? `${Math.round(m / 60)} 小時前` : `${Math.round(m / 1440)} 天前`;
+}
+
+/* ═══════════ 事件 ═══════════ */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act],[data-undo],[data-fundo]');
+  if (!b) return;
+  if (b.dataset.undo) return patch(b.dataset.undo, { doneAt: undefined });
+  if (b.dataset.fundo) return undoFeed(b.dataset.fundo);
+  const row = b.closest('.row'), id = row?.dataset.id, fid = row?.dataset.fid;
+  switch (b.dataset.act) {
+    case 'fin': return finishMine(id, b);
+    case 'ffin': return finishFeed(fid, b);
+    case 'star': { const t = mine.find((x) => x.id === id); patch(id, { star: !t.star }); if (!t.star) say('標成重要了，排到最上面 ⭐'); return; }
+    case 'del': return remove(id);
+    case 'grp': { const g = b.closest('.grp').dataset.g; ui.open.has(g) ? ui.open.delete(g) : ui.open.add(g); b.closest('.grp').classList.toggle('open'); b.querySelector('.gp').textContent = ui.open.has(g) ? '' : (C.model({ mine, done, feed }).groups.find((x) => x.id === g)?.items[0]?.line || ''); return; }
+    case 'edit': {
+      if (b.isContentEditable) return;
+      b.contentEditable = 'true'; b.focus();
+      document.getSelection().selectAllChildren(b); document.getSelection().collapseToEnd();
+      const done_ = (keep) => { b.contentEditable = 'false'; const v = b.textContent.trim(); if (keep && v && v !== mine.find((x) => x.id === id)?.text) patch(id, { text: v.slice(0, 120) }); else render(); };
+      b.onkeydown = (k) => { if (k.key === 'Enter') { k.preventDefault(); done_(true); } if (k.key === 'Escape') done_(false); };
+      b.onblur = () => done_(true);
+      return;
+    }
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.dataset.act === 'due') { const id = e.target.closest('.row').dataset.id; patch(id, { due: e.target.value || undefined }); }
+});
+$('#addForm').addEventListener('submit', (e) => { e.preventDefault(); addFromInput(); });
+$('#addText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addFromInput(); } });
+$('#addText').addEventListener('input', autosize);
+$('#addStar').addEventListener('change', () => $('#starTog').classList.toggle('on', $('#addStar').checked));
+function autosize() { const t = $('#addText'); t.style.height = 'auto'; t.style.height = Math.min(180, t.scrollHeight) + 'px'; }
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); $('#addText').focus(); }
+});
+setInterval(render, 60_000);
+
+/* ═══════════ 示範資料 ═══════════ */
+function loadDemo() {
+  const t = now(), day = 86_400_000;
+  mine = [
+    { id: 'd1', text: '寄出講座的供應商資料表', at: t - 5 * day, u: t, star: true, due: C.ymd(t), from: 'web' },
+    { id: 'd2', text: '回覆客戶的合約寄送', at: t - 3 * day, u: t, star: true, from: 'claude' },
+    { id: 'd3', text: '整理下週課程的講義大綱', at: t - 2 * day, u: t, due: C.ymd(t + 3 * day), from: 'me' },
+    { id: 'd4', text: '買羽球', at: t - day, u: t, from: 'me' },
+    { id: 'd5', text: '把相簿備份到硬碟', at: t - 6 * day, u: t, doneAt: t - 3600_000, from: 'web' },
+    { id: 'd6', text: '昨天做完的事', at: t - 6 * day, u: t, doneAt: t - day, from: 'web' },
+  ];
+  feed = {
+    at: t - 8 * 60_000,
+    platforms: [{ id: 'projects', name: '專案待辦', icon: '🗂️' }, { id: 'opsTodo', name: '營運網站待辦', icon: '🧾' }, { id: 'okr', name: 'OKR', icon: '🎯' }, { id: 'attention', name: '行銷待辦', icon: '🧭' }, { id: 'quotes', name: '報價單', icon: '🧮' }],
+    items: [
+      { id: 'okr:a', platform: 'okr', icon: '🎯', title: 'OKR', line: '剩 26 天，先做一小步：把題目整理成一頁大綱', urgency: 2 },
+      { id: 'attention:a', platform: 'attention', icon: '🧭', title: '行銷', line: '回答思想簽名第 2 題：你的故事', urgency: 2 },
+      { id: 'projects:a', platform: 'projects', icon: '🗂️', title: '讀書影片', line: '未 commit／未上 YT', urgency: 1 },
+      { id: 'projects:b', platform: 'projects', icon: '🗂️', title: '每週工作信', line: '本機改好未 commit', urgency: 1 },
+      { id: 'projects:c', platform: 'projects', icon: '🗂️', title: '業配報價', line: '報價待寄', urgency: 1 },
+      { id: 'opsTodo:a', platform: 'opsTodo', icon: '🧾', title: '支出', line: '補一列會議室費用到內帳表', urgency: 1 },
+      { id: 'opsTodo:b', platform: 'opsTodo', icon: '🧾', title: '進項', line: '筆電補公司統編發票', urgency: 1 },
+      { id: 'quotes:a', platform: 'quotes', icon: '🧮', title: '報價', line: '「AI 工作新常態」報價還在等回覆，追一下？', urgency: 1 },
+    ],
+  };
+  done = { 'projects:z': t - 2 * 3600_000 };
+}
+</script>
+</body>
+</html>
