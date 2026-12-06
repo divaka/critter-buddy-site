@@ -121,7 +121,29 @@ button,input{font:inherit;color:inherit}
 .row.ok .ck{background:var(--green);border-color:var(--green)}
 .row.ok .ck svg{opacity:1;transform:scale(1)}
 .tx{min-width:0}
-.note{font-size:13px;color:var(--ink3);margin-top:2px;line-height:1.5}
+.note{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.6}
+/* 一件待辦一張卡片（2026-12-06 使用者：「每個 todo 都是一張卡片感」） */
+#mineCard{background:transparent;border:0;box-shadow:none;padding:0}
+.row.tc{grid-template-columns:30px 1fr auto;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin:0 0 12px;box-shadow:0 2px 0 rgba(59,47,39,.05)}
+.row.tc:hover{background:var(--paper);border-color:var(--line2)}
+.row.tc.star{border-left:5px solid var(--gold)}
+.row.tc .ck{margin-top:2px}
+.row.tc .t{font-weight:700;font-size:16px}
+.row.tc .acts{opacity:.55}
+.talk{grid-column:2/-1;margin-top:8px;border-top:1px dashed var(--line2);padding-top:8px}
+.talk .th{border:0;background:transparent;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink2);padding:2px 0}
+.talk .msg{display:grid;grid-template-columns:26px 1fr;gap:8px;margin:10px 0}
+.talk .who{font-size:18px;line-height:1.3}
+.talk .bd{font-size:14px;line-height:1.7;color:var(--ink)}
+.talk .bd .when{font-size:11.5px;color:var(--ink3)}
+.talk .bd h4{margin:8px 0 2px;font-size:14px}
+.talk .bd ul{margin:2px 0;padding-left:20px}
+.talk .bd p{margin:2px 0}
+.talk form{display:flex;gap:8px;margin-top:8px}
+.talk textarea{flex:1;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;resize:vertical;min-height:38px;background:#fff}
+.priv-cover{filter:blur(6px);user-select:none;cursor:pointer}
+.tag.lock{background:#ece6f7;color:#5b4a86;font-weight:700}
+.ic.lock.on{color:#5b4a86}
 .tx .t{word-break:break-word;outline:none;border-radius:6px;padding:1px 3px;margin:-1px -3px}
 .tx .t[contenteditable=true]{background:#fff;box-shadow:0 0 0 2px var(--orange)}
 .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:12px;color:var(--ink3)}
@@ -254,7 +276,7 @@ let mine = [];         // 我的待辦（含墓碑）
 let done = {};         // 各專案待辦按過做了
 let feed = null;       // 小怪獸送上來的快照
 let db = null;
-const ui = { open: new Set(['projects']), showDone: false, err: '', online: false, cheerUntil: 0, lastLine: '' };
+const ui = { reveal: new Set(), talkOpen: new Set(), open: new Set(['projects']), showDone: false, err: '', online: false, cheerUntil: 0, lastLine: '' };
 
 /* ═══════════ 像素小怪獸（跟面板同一隻：身體 16×9＋腳） ═══════════ */
 const BODY = ['....OOOOOOOO....', '..OOOHOOOOOOOO..', '.OOHOOOOOOOOOOO.', '.OOOOOOOOOOOOOO.', 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', '.OOOOOOOOOOOOOO.', '.OOOOOOOOOOOOOO.', '..OOOOOOOOOOOO..'];
@@ -394,18 +416,46 @@ function toast(msg, undo) {
 
 /* ═══════════ 畫面 ═══════════ */
 const CHECK = '<svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* 討論內容的簡單排版：### 小標、- 條列、**粗體**、空行分段 */
+function md(text) {
+  const inline = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = false;
+  for (const line of String(text || '').split('\n')) {
+    const l = line.trim();
+    if (/^[-•]\s+/.test(l)) { if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${inline(l.replace(/^[-•]\s+/, ''))}</li>`); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    if (!l) continue;
+    if (l.startsWith('### ')) out.push(`<h4>${inline(l.slice(4))}</h4>`);
+    else out.push(`<p>${inline(l)}</p>`);
+  }
+  if (list) out.push('</ul>');
+  return out.join('');
+}
+const WHO = { claude: ['🤖', 'Claude'], me: ['🙋', '我'] };
+const when = (at) => { const d = new Date(at); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function mineRow(t) {
   const dl = C.dueLabel(t.due, now()), n = C.daysLeft(t.due, now());
   const [fi, fw] = FROM[t.from] || FROM.web;
-  return `<div class="row" data-id="${t.id}">
+  const hide = t.priv && !ui.reveal.has(t.id);   // 私密：預設遮起來，點一下才看
+  const talk = Array.isArray(t.talk) ? t.talk : [];
+  const open = ui.talkOpen.has(t.id);
+  return `<div class="row tc ${t.star ? 'star' : ''}" data-id="${t.id}">
     <button class="ck" data-act="fin" aria-label="完成">${CHECK}</button>
-    <div class="tx"><div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}
-      <div class="meta">${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span></div></div>
+    <div class="tx">${hide
+      ? `<div class="t priv-cover" data-act="reveal" title="私密待辦，點一下顯示">${esc(t.text)}</div>`
+      : `<div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}`}
+      <div class="meta">${t.priv ? `<span class="tag lock">🔒 私密${hide ? '' : '<button class="ic" data-act="hide" title="遮起來" style="width:auto;height:auto;padding:0 2px;font-size:11px">遮</button>'}</span>` : ''}${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span>${talk.length ? `<span class="tag">💬 ${talk.length}</span>` : ''}</div></div>
     <div class="acts">
       <button class="ic star ${t.star ? 'on' : ''}" data-act="star" title="${t.star ? '取消重要' : '標成重要'}">${t.star ? '★' : '☆'}</button>
+      <button class="ic lock ${t.priv ? 'on' : ''}" data-act="priv" title="${t.priv ? '取消私密' : '標成私密（畫面上遮起來）'}">${t.priv ? '🔒' : '🔓'}</button>
       <label class="ic" title="改期限" style="position:relative">📅<input type="date" data-act="due" value="${t.due || ''}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
       <button class="ic" data-act="del" title="刪掉">🗑</button>
     </div>
+    ${hide ? '' : `<div class="talk">
+      <button class="th" data-act="talk">${open ? '▾' : '▸'} 💬 討論${talk.length ? ` ${talk.length} 則` : '（還沒有，可以寫下想法）'}</button>
+      ${open ? `${talk.map((m) => { const [wi, wn] = WHO[m.who] || WHO.me; return `<div class="msg"><div class="who" title="${wn}">${wi}</div><div class="bd"><span class="when">${wn} · ${when(m.at)}</span>${md(m.text)}</div></div>`; }).join('')}
+      <form data-talkform="${t.id}"><textarea placeholder="寫下你的想法…（Enter 送出、Shift+Enter 換行）" aria-label="寫下想法"></textarea><button class="btn pri sm" type="submit">送出</button></form>` : ''}
+    </div>`}
   </div>`;
 }
 function feedRow(i, sub = '') {
@@ -477,6 +527,10 @@ document.addEventListener('click', (e) => {
     case 'ffin': return finishFeed(fid, b);
     case 'star': { const t = mine.find((x) => x.id === id); patch(id, { star: !t.star }); if (!t.star) say('標成重要了，排到最上面 ⭐'); return; }
     case 'del': return remove(id);
+    case 'priv': { const t = mine.find((x) => x.id === id); ui.reveal.delete(id); patch(id, { priv: !t.priv }); say(t.priv ? '取消私密了' : '標成私密，畫面上幫你遮起來 🔒'); return; }
+    case 'reveal': ui.reveal.add(id); return render();
+    case 'hide': ui.reveal.delete(id); return render();
+    case 'talk': { ui.talkOpen.has(id) ? ui.talkOpen.delete(id) : ui.talkOpen.add(id); render(); if (ui.talkOpen.has(id)) row.querySelector?.('textarea'); return; }
     case 'grp': { const g = b.closest('.grp').dataset.g; ui.open.has(g) ? ui.open.delete(g) : ui.open.add(g); b.closest('.grp').classList.toggle('open'); b.querySelector('.gp').textContent = ui.open.has(g) ? '' : (C.model({ mine, done, feed }).groups.find((x) => x.id === g)?.items[0]?.line || ''); return; }
     case 'edit': {
       if (b.isContentEditable) return;
@@ -493,6 +547,16 @@ document.addEventListener('change', (e) => {
   if (e.target.dataset.act === 'due') { const id = e.target.closest('.row').dataset.id; patch(id, { due: e.target.value || undefined }); }
 });
 $('#addForm').addEventListener('submit', (e) => { e.preventDefault(); addFromInput(); });
+// 討論：寫下自己的想法（存在待辦的 talk 陣列，Claude 也會接著寫）
+function addTalk(form) {
+  const id = form.dataset.talkform, ta = form.querySelector('textarea'), v = ta.value.trim();
+  if (!v) return;
+  const t = mine.find((x) => x.id === id);
+  patch(id, { talk: [...(Array.isArray(t.talk) ? t.talk : []), { at: now(), who: 'me', text: v.slice(0, 4000) }] });
+  toast('記下你的想法了');
+}
+document.addEventListener('submit', (e) => { const f = e.target.closest('[data-talkform]'); if (f) { e.preventDefault(); addTalk(f); } });
+document.addEventListener('keydown', (e) => { const f = e.target.closest?.('[data-talkform]'); if (f && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addTalk(f); } });
 $('#addText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addFromInput(); } });
 $('#addText').addEventListener('input', autosize);
 $('#addStar').addEventListener('change', () => $('#starTog').classList.toggle('on', $('#addStar').checked));
@@ -507,7 +571,8 @@ function loadDemo() {
   const t = now(), day = 86_400_000;
   mine = [
     { id: 'd1', text: '寄出講座的供應商資料表', at: t - 5 * day, u: t, star: true, due: C.ymd(t), from: 'web' },
-    { id: 'd2', text: '回覆客戶的合約寄送', at: t - 3 * day, u: t, star: true, from: 'claude' },
+    { id: 'd2', text: '回覆客戶的合約寄送', at: t - 3 * day, u: t, star: true, from: 'claude', note: '對方說月底前要', talk: [{ at: t - 3600_000, who: 'me', text: '合約條款第 5 條想再確認' }, { at: t - 1800_000, who: 'claude', text: '### 建議\n- 先問 **付款天數**\n- 再確認著作權歸屬' }] },
+    { id: 'd7', text: '私密的一件事', at: t - day, u: t, priv: true, from: 'web' },
     { id: 'd3', text: '整理下週課程的講義大綱', at: t - 2 * day, u: t, due: C.ymd(t + 3 * day), from: 'me' },
     { id: 'd4', text: '買羽球', at: t - day, u: t, from: 'me' },
     { id: 'd5', text: '把相簿備份到硬碟', at: t - 6 * day, u: t, doneAt: t - 3600_000, from: 'web' },
