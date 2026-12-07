@@ -124,13 +124,17 @@ button,input{font:inherit;color:inherit}
 .note{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.6}
 /* 一件待辦一張卡片（2026-12-06 使用者：「每個 todo 都是一張卡片感」） */
 #mineCard{background:transparent;border:0;box-shadow:none;padding:0}
-.row.tc{grid-template-columns:30px 1fr auto;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin:0 0 12px;box-shadow:0 2px 0 rgba(59,47,39,.05)}
+.row.tc{grid-template-columns:30px 1fr auto;align-items:start;row-gap:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:0 0 6px;box-shadow:0 2px 0 rgba(59,47,39,.05)}
 .row.tc:hover{background:var(--paper);border-color:var(--line2)}
 .row.tc.star{border-left:5px solid var(--gold)}
 .row.tc .ck{margin-top:2px}
-.row.tc .t{font-weight:700;font-size:16px}
+.row.tc .t{font-weight:700;font-size:15px;line-height:1.45}
+.row.tc .note{margin-top:1px;font-size:13px;line-height:1.5}
+.note.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag.tbtn{border:0;cursor:pointer;font:inherit;color:var(--ink3);line-height:inherit}
+.tag.tbtn:hover,.tag.tbtn.on{background:var(--line);color:var(--ink)}
 .row.tc .acts{opacity:.55}
-.talk{grid-column:2/-1;margin-top:8px;border-top:1px dashed var(--line2);padding-top:8px}
+.talk{grid-column:2/-1;margin-top:6px;border-top:1px dashed var(--line2);padding-top:4px}
 .talk .th{border:0;background:transparent;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink2);padding:2px 0}
 .talk .msg{display:grid;grid-template-columns:26px 1fr;gap:8px;margin:10px 0}
 .talk .who{font-size:18px;line-height:1.3}
@@ -443,18 +447,17 @@ function mineRow(t) {
     <button class="ck" data-act="fin" aria-label="完成">${CHECK}</button>
     <div class="tx">${hide
       ? `<div class="t priv-cover" data-act="reveal" title="私密待辦，點一下顯示">${esc(t.text)}</div>`
-      : `<div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}`}
-      <div class="meta">${t.priv ? `<span class="tag lock">🔒 私密${hide ? '' : '<button class="ic" data-act="hide" title="遮起來" style="width:auto;height:auto;padding:0 2px;font-size:11px">遮</button>'}</span>` : ''}${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span>${talk.length ? `<span class="tag">💬 ${talk.length}</span>` : ''}</div></div>
+      : `<div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>${t.note ? `<div class="note ${open ? '' : 'clamp'}">${esc(t.note)}</div>` : ''}`}
+      <div class="meta">${t.priv ? `<span class="tag lock">🔒 私密${hide ? '' : '<button class="ic" data-act="hide" title="遮起來" style="width:auto;height:auto;padding:0 2px;font-size:11px">遮</button>'}</span>` : ''}${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span>${hide ? '' : `<button class="tag tbtn ${open ? 'on' : ''}" data-act="talk" title="${open ? '收起討論' : '打開討論，可以寫下想法'}">💬 ${talk.length ? `討論 ${talk.length}` : '討論'}${open ? ' ▾' : ''}</button>`}</div></div>
     <div class="acts">
       <button class="ic star ${t.star ? 'on' : ''}" data-act="star" title="${t.star ? '取消重要' : '標成重要'}">${t.star ? '★' : '☆'}</button>
       <button class="ic lock ${t.priv ? 'on' : ''}" data-act="priv" title="${t.priv ? '取消私密' : '標成私密（畫面上遮起來）'}">${t.priv ? '🔒' : '🔓'}</button>
       <label class="ic" title="改期限" style="position:relative">📅<input type="date" data-act="due" value="${t.due || ''}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
       <button class="ic" data-act="del" title="刪掉">🗑</button>
     </div>
-    ${hide ? '' : `<div class="talk">
-      <button class="th" data-act="talk">${open ? '▾' : '▸'} 💬 討論${talk.length ? ` ${talk.length} 則` : '（還沒有，可以寫下想法）'}</button>
-      ${open ? `${talk.map((m) => { const [wi, wn] = WHO[m.who] || WHO.me; return `<div class="msg"><div class="who" title="${wn}">${wi}</div><div class="bd"><span class="when">${wn} · ${when(m.at)}</span>${md(m.text)}</div></div>`; }).join('')}
-      <form data-talkform="${t.id}"><textarea placeholder="寫下你的想法…（Enter 送出、Shift+Enter 換行）" aria-label="寫下想法"></textarea><button class="btn pri sm" type="submit">送出</button></form>` : ''}
+    ${hide || !open ? '' : `<div class="talk">
+      ${`${talk.map((m) => { const [wi, wn] = WHO[m.who] || WHO.me; return `<div class="msg"><div class="who" title="${wn}">${wi}</div><div class="bd"><span class="when">${wn} · ${when(m.at)}</span>${md(m.text)}</div></div>`; }).join('')}
+      <form data-talkform="${t.id}"><textarea placeholder="寫下你的想法…（Enter 送出、Shift+Enter 換行）" aria-label="寫下想法"></textarea><button class="btn pri sm" type="submit">送出</button></form>`}
     </div>`}
   </div>`;
 }
