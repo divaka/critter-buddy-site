@@ -194,6 +194,171 @@ button,input{font:inherit;color:inherit}
 .err{background:#fbe1d9;color:var(--rose);border-radius:14px;padding:10px 14px;margin:14px 0 0;font-size:13.5px}
 .foot{margin-top:26px;font-size:12.5px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;text-align:center}
 
+/* ═══ 整列可點（2026-12-10）═══ */
+.row.tc{cursor:pointer;grid-template-columns:30px 1fr auto 18px;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s,opacity .35s}
+.row.tc:hover{border-color:var(--orange);transform:translateY(-1px);box-shadow:0 8px 18px -14px rgba(59,47,39,.55)}
+.row.tc .go{align-self:center;color:var(--ink3);font-size:18px;transition:transform .15s,color .15s}
+.row.tc:hover .go{color:var(--orange);transform:translateX(3px)}
+.tag.st{font-weight:700}
+.tag.st.s1{background:#e8f2e4;color:#3d6b3c}
+.tag.st.s2{background:#fff0c9;color:#8a5d00;animation:pulse 2s ease-in-out infinite}
+.tag.st.s3{background:#e6eefb;color:#3c5a8a}
+.tag.new{background:var(--orange);color:#fff;font-weight:900}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(232,169,58,.18)}}
+
+/* ═══ 個案視窗 ═══ */
+html:has(dialog.case[open]){overflow:hidden}
+dialog.case{padding:0;border:0;background:transparent;width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 40px);height:calc(100dvh - 40px);margin:auto;color:var(--ink);overflow:visible}
+dialog.case::backdrop{background:rgba(47,38,32,.46);backdrop-filter:blur(5px);animation:fadeIn .22s ease}
+dialog.case[open] .cv{animation:pop .32s cubic-bezier(.2,.9,.25,1.12)}
+dialog.case.closing .cv{animation:popOut .18s ease forwards}
+dialog.case.closing::backdrop{opacity:0;transition:opacity .18s}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes popOut{to{opacity:0;transform:translateY(12px) scale(.98)}}
+.cv{height:100%;display:grid;grid-template-rows:auto 1fr auto;background:var(--paper);border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(30,20,12,.65)}
+
+/* 頂：木頭板＋小怪獸＋進度 */
+.cv-hd{position:relative;background:var(--wood);color:var(--cream);padding:20px 24px 0;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 46px),linear-gradient(180deg,#46372d,#3b2f27)}
+.cv-top{display:grid;grid-template-columns:78px 1fr auto;gap:16px;align-items:start}
+.cv-pet{width:78px;image-rendering:pixelated;margin-top:2px;animation:bob 2.4s steps(2) infinite}
+.cv-kick{font-size:11.5px;letter-spacing:.16em;color:var(--gold);font-weight:900}
+.cv-ttl{margin:2px 0 6px;font-size:22px;font-weight:900;line-height:1.35;outline:none;border-radius:8px;padding:2px 6px;margin-left:-6px;cursor:text}
+.cv-ttl:hover{background:rgba(255,248,238,.07)}
+.cv-ttl[contenteditable=true]{background:rgba(255,248,238,.12);box-shadow:0 0 0 2px var(--gold)}
+.cv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cv-chips .chip.late{background:rgba(200,85,61,.3);border-color:rgba(255,138,115,.5)}
+.cv-chips .chip.soon{background:rgba(255,210,122,.18);border-color:rgba(255,210,122,.4);color:var(--gold)}
+.cv-note{margin:10px 0 0;font-size:13.5px;color:#e2d4c2;line-height:1.6}
+.cv-x{display:flex;gap:4px}
+.cv-x .ic{color:var(--cream);width:36px;height:36px;border-radius:12px;font-size:16px}
+.cv-x .ic:hover{background:rgba(255,248,238,.12)}
+.cv-x .ic.star.on{color:var(--gold)}
+.cv-x .close{background:rgba(255,248,238,.1)}
+/* 進度軌道：小怪獸站在目前那一格 */
+.cv-steps{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:18px -24px 0;padding:22px 24px 14px;background:rgba(0,0,0,.14)}
+.cv-steps:before{content:"";position:absolute;left:calc(24px + 10%);right:calc(24px + 10%);top:34px;height:3px;background:rgba(255,248,238,.16);border-radius:3px}
+.cv-steps .bar{position:absolute;left:calc(24px + 10%);top:34px;height:3px;background:var(--green2);border-radius:3px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cv-step{position:relative;display:grid;justify-items:center;gap:5px;font-size:12px;color:#bfae99;text-align:center}
+.cv-step b{width:16px;height:16px;border-radius:50%;background:#5a4a3e;border:3px solid #3b2f27;box-shadow:0 0 0 2px rgba(255,248,238,.16);z-index:1}
+.cv-step.on{color:var(--cream)}
+.cv-step.on b{background:var(--green2)}
+.cv-step.cur{color:var(--gold);font-weight:900}
+.cv-step.cur b{background:var(--gold);box-shadow:0 0 0 5px rgba(255,210,122,.25)}
+.cv-step .mini{position:absolute;bottom:calc(100% + 12px);width:30px;image-rendering:pixelated;animation:hop 1.6s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* 中：可捲動的內容 */
+.cv-bd{overflow:auto;padding:22px 26px 30px;scroll-behavior:smooth;background:
+  radial-gradient(600px 300px at 100% 0,rgba(255,210,122,.14),transparent 70%),var(--paper)}
+.cv-pin{position:relative;background:linear-gradient(180deg,#fff6dc,#fff0c9);border:2px solid var(--gold2);border-radius:20px;padding:16px 18px 14px 18px;margin:0 0 22px;box-shadow:0 10px 24px -18px rgba(154,106,16,.7)}
+.cv-pin h3{margin:0 0 8px;font-size:15px;font-weight:900;color:#7a5200;display:flex;align-items:center;gap:8px}
+.cv-pin h3 .n{font-family:var(--mono);background:var(--gold2);color:#fff;border-radius:99px;padding:0 8px;font-size:12px}
+.cv-q{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed rgba(154,106,16,.3)}
+.cv-q:first-of-type{border-top:0}
+.cv-q .qn{width:28px;height:28px;border-radius:9px;background:#fff;border:2px solid var(--gold2);display:grid;place-items:center;font-family:var(--mono);font-weight:700;color:#9a6a10;font-size:13px}
+.cv-q .qt{font-weight:700;font-size:15px}
+.cv-q .btn{background:#fff;border-color:var(--gold2);color:#7a5200}
+
+.cv-thread{display:grid;gap:18px}
+.cv-more{justify-self:center}
+.cv-msg{display:grid;grid-template-columns:40px 1fr;gap:12px;animation:rise .4s both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.cv-av{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:var(--wood)}
+.cv-av svg{width:30px;image-rendering:pixelated}
+.cv-who{font-size:12.5px;color:var(--ink3);margin:2px 0 8px}
+.cv-who b{color:var(--ink2)}
+.cv-msg.me{grid-template-columns:1fr 40px}
+.cv-msg.me .cv-av{order:2;background:#e6eefb}
+.cv-msg.me .cv-who{text-align:right}
+.cv-msg.me .cv-bub{justify-self:end;background:#eef3fc;border:1px solid #d5e1f5;border-radius:18px 4px 18px 18px;padding:10px 14px;max-width:560px;font-size:15px;line-height:1.7;white-space:pre-wrap}
+
+.cv-sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin:0 0 12px;font-size:15px;line-height:1.75}
+.cv-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15.5px;font-weight:900}
+.cv-sec h4 i{font-style:normal;width:28px;height:28px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font-size:15px;flex:none}
+.cv-sec p{margin:4px 0}
+.cv-sec ul,.cv-sec ol{margin:4px 0;padding-left:22px}
+.cv-sec li{margin:3px 0}
+.cv-sec li::marker{color:var(--orange)}
+.cv-sec.rec{background:linear-gradient(180deg,#f1f8ee,#fff 70%);border:2px solid #b9dcb0}
+.cv-sec.rec h4 i{background:#d9efd2}
+.cv-sec.ask{background:#fffaf0;border-style:dashed;border-color:var(--gold2)}
+.cv-sec.opts{background:transparent;border:0;padding:4px 0 0}
+.cv-sec.opts>h4{margin-left:2px}
+.money{font-family:var(--mono);font-size:.92em;font-weight:700;color:var(--orange2);background:#fdf0e8;border-radius:6px;padding:0 5px;white-space:nowrap}
+.cv-sec a,.cv-opt a{color:var(--orange2);font-weight:700;text-decoration:none;border-bottom:1px dashed currentColor}
+
+/* 方案卡 */
+.cv-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:8px}
+.cv-opt{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;box-shadow:0 2px 0 rgba(59,47,39,.05);transition:transform .18s,box-shadow .18s,border-color .18s;animation:rise .45s both;animation-delay:calc(var(--i)*55ms + 120ms)}
+.cv-opt:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 14px 26px -18px rgba(59,47,39,.6)}
+.cv-opt.top{border:2px solid var(--orange);background:linear-gradient(180deg,#fff4ec,#fff 55%)}
+.cv-opt .oh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cv-opt .mk{flex:none;width:32px;height:32px;border-radius:50%;background:var(--wood);color:var(--gold);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px}
+.cv-opt.top .mk{background:var(--orange);color:#fff}
+.cv-opt h5{margin:0;font-size:15.5px;font-weight:900;line-height:1.35;flex:1}
+.cv-opt .otag{flex:none;font-size:11.5px;font-weight:900;color:#fff;background:var(--orange);border-radius:99px;padding:1px 9px}
+.cv-opt p{margin:0 0 6px;font-size:14px;line-height:1.65;color:var(--ink2)}
+.cv-opt .facts{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px dashed var(--line2);display:grid;gap:5px}
+.cv-opt .facts li{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:13px;line-height:1.55;margin:0}
+.facts .k{font-size:11.5px;font-weight:900;color:var(--ink3);background:var(--bg);border-radius:6px;padding:1px 7px;height:fit-content;white-space:nowrap}
+.facts .v{color:var(--ink)}
+
+/* 表格 */
+.cv-tbl{overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:14px}
+.cv-tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.cv-tbl th{background:var(--bg);text-align:left;font-size:12.5px;color:var(--ink2);padding:8px 12px;white-space:nowrap}
+.cv-tbl td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
+
+/* 來源 */
+.cv-src{border:1px solid var(--line);border-radius:16px;background:#fff;margin:0 0 12px}
+.cv-src summary{cursor:pointer;padding:11px 16px;font-weight:700;font-size:14px;color:var(--ink2);list-style:none;display:flex;align-items:center;gap:8px}
+.cv-src summary::-webkit-details-marker{display:none}
+.cv-src summary:after{content:"▸";margin-left:auto;transition:transform .2s}
+.cv-src[open] summary:after{transform:rotate(90deg)}
+.cv-src .n{font-family:var(--mono);font-size:12px;background:var(--bg);border-radius:99px;padding:0 8px}
+.cv-src .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:0 14px 14px}
+.cv-src .links a{display:grid;gap:1px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 11px;transition:border-color .15s,background .15s}
+.cv-src .links a:hover{border-color:var(--orange);background:#fffaf5}
+.cv-src .links b{font-size:13px;font-weight:700;line-height:1.4}
+.cv-src .links small{font-size:11.5px;color:var(--ink3);font-family:var(--mono)}
+
+/* 底：寫下想法 */
+.cv-ft{border-top:1px solid var(--line);background:#fffdf8;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.cv-ft form{display:flex;gap:10px;align-items:flex-end;background:#fff;border:2px solid var(--line2);border-radius:18px;padding:6px 6px 6px 14px;transition:border-color .15s}
+.cv-ft form:focus-within{border-color:var(--orange)}
+.cv-ft textarea{flex:1;border:0;outline:none;resize:none;font:inherit;font-size:15px;line-height:1.6;padding:6px 0;max-height:180px;min-height:28px;background:transparent}
+.cv-ft .hint2{font-size:11.5px;color:var(--ink3);margin:6px 4px 0;display:flex;gap:10px;flex-wrap:wrap}
+.cv-empty{display:grid;justify-items:center;gap:8px;text-align:center;color:var(--ink3);padding:30px 10px}
+.cv-empty svg{width:90px;image-rendering:pixelated}
+
+@media (max-width:700px){
+  dialog.case{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
+  .cv{border-radius:0}
+  dialog.case[open] .cv{animation:slideUp .32s cubic-bezier(.2,.9,.25,1)}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+  .cv-hd{padding:14px 14px 0}
+  .cv-top{grid-template-columns:52px 1fr;gap:10px}
+  .cv-pet{width:52px}
+  .cv-x{grid-column:1/-1;justify-content:flex-end;order:-1;margin-bottom:-6px}
+  .cv-ttl{font-size:18.5px}
+  .cv-steps{margin:14px -14px 0;padding:34px 8px 12px}
+  .cv-steps:before,.cv-steps .bar{top:46px}
+  .cv-step .mini{width:24px;bottom:calc(100% + 6px)}
+  .cv-steps:before,.cv-steps .bar{left:calc(8px + 10%)}
+  .cv-steps:before{right:calc(8px + 10%)}
+  .cv-step{font-size:10.5px}
+  .cv-bd{padding:16px 14px 24px}
+  .cv-q{grid-template-columns:26px 1fr}
+  .cv-q .btn{grid-column:2;justify-self:start}
+  .cv-msg{grid-template-columns:1fr}
+  .cv-msg .cv-av{display:none}
+  .cv-msg.me{grid-template-columns:1fr}
+  .row.tc{grid-template-columns:30px 1fr auto}
+  .row.tc .go{display:none}
+}
+
 @media (max-width:860px){
   .cols{grid-template-columns:1fr}
   .hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:22px 18px 30px;gap:12px}
@@ -260,11 +425,27 @@ button,input{font:inherit;color:inherit}
 </div>
 <div class="toast" id="toast" role="status"><span></span></div>
 
+<!-- 個案視窗（2026-12-10）：點整列打開，網址 #case/<id>，Esc／返回鍵／點外面關 -->
+<dialog class="case" id="case" aria-labelledby="cvTitle">
+  <div class="cv">
+    <header class="cv-hd" id="cvHd"></header>
+    <div class="cv-bd" id="cvBd"></div>
+    <footer class="cv-ft">
+      <form id="cvForm" autocomplete="off">
+        <textarea id="cvText" rows="1" placeholder="寫下你的想法或回答…" aria-label="寫下想法"></textarea>
+        <button class="btn pri" type="submit">送出</button>
+      </form>
+      <div class="hint2"><span><kbd>Enter</kbd> 送出、<kbd>Shift</kbd>+<kbd>Enter</kbd> 換行</span><span>寫好之後跟 Claude 說「看特助的討論」，它會接著回</span></div>
+    </footer>
+  </div>
+</dialog>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
+import { initializeAuth, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js';
 import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js';
 import * as C from './todo-core.mjs';
+import * as V from './case-view.mjs';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -280,7 +461,7 @@ let mine = [];         // 我的待辦（含墓碑）
 let done = {};         // 各專案待辦按過做了
 let feed = null;       // 小怪獸送上來的快照
 let db = null;
-const ui = { reveal: new Set(), talkOpen: new Set(), open: new Set(['projects']), showDone: false, err: '', online: false, cheerUntil: 0, lastLine: '' };
+const ui = { reveal: new Set(), caseId: '', caseSig: '', pushed: false, open: new Set(['projects']), showDone: false, err: '', online: false, cheerUntil: 0, lastLine: '' };
 
 /* ═══════════ 像素小怪獸（跟面板同一隻：身體 16×9＋腳） ═══════════ */
 const BODY = ['....OOOOOOOO....', '..OOOHOOOOOOOO..', '.OOHOOOOOOOOOOO.', '.OOOOOOOOOOOOOO.', 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', '.OOOOOOOOOOOOOO.', '.OOOOOOOOOOOOOO.', '..OOOOOOOOOOOO..'];
@@ -317,7 +498,8 @@ else {
     apiKey: 'AIzaSyChfsQebEibaqrq3kIL7q7kFcVEIsiI0KU', authDomain: 'ai-foxfirejack-dashboard.firebaseapp.com',
     projectId: 'ai-foxfirejack-dashboard', appId: '1:749019559642:web:3f5eb74c5fb7caeab917e3',
   }, 'fox-critter');
-  const auth = getAuth(app); db = getFirestore(app);
+  // 登入狀態存 localStorage，不用 IndexedDB（2026-12-10：Chrome 在跳出登入視窗、原頁面變背景時把 IndexedDB 關掉，登入失敗「Database is closing/hidden」）
+  const auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver }); db = getFirestore(app);
   let unsub = [];
   onAuthStateChanged(auth, async (u) => {
     if (u && !(await isOwner(u))) { signOut(auth); $('#loginMsg').textContent = '這頁只有本人能登入。'; return; }
@@ -437,30 +619,118 @@ function md(text) {
 }
 const WHO = { claude: ['🤖', 'Claude'], me: ['🙋', '我'] };
 const when = (at) => { const d = new Date(at); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+/* 看過的討論（存本機）：Claude 有新回覆、你還沒點開看 → 列上亮「新」 */
+const SEEN_KEY = 'critter.seen';
+const seen = (() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch { return {}; } })();
+const markSeen = (id, at) => { if (!at || seen[id] >= at) return; seen[id] = at; try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch {} };
 function mineRow(t) {
   const dl = C.dueLabel(t.due, now()), n = C.daysLeft(t.due, now());
   const [fi, fw] = FROM[t.from] || FROM.web;
   const hide = t.priv && !ui.reveal.has(t.id);   // 私密：預設遮起來，點一下才看
-  const talk = Array.isArray(t.talk) ? t.talk : [];
-  const open = ui.talkOpen.has(t.id);
-  return `<div class="row tc ${t.star ? 'star' : ''}" data-id="${t.id}">
+  const st = V.caseState(t);
+  const fresh = st.lastClaudeAt && !(seen[t.id] >= st.lastClaudeAt);
+  return `<div class="row tc ${t.star ? 'star' : ''}" data-id="${t.id}" ${hide ? '' : `data-open="1" role="button" tabindex="0" aria-label="打開「${esc(t.text)}」"`}>
     <button class="ck" data-act="fin" aria-label="完成">${CHECK}</button>
     <div class="tx">${hide
       ? `<div class="t priv-cover" data-act="reveal" title="私密待辦，點一下顯示">${esc(t.text)}</div>`
-      : `<div class="t" data-act="edit" title="點一下修改">${esc(t.text)}</div>${t.note ? `<div class="note ${open ? '' : 'clamp'}">${esc(t.note)}</div>` : ''}`}
-      <div class="meta">${t.priv ? `<span class="tag lock">🔒 私密${hide ? '' : '<button class="ic" data-act="hide" title="遮起來" style="width:auto;height:auto;padding:0 2px;font-size:11px">遮</button>'}</span>` : ''}${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span>${hide ? '' : `<button class="tag tbtn ${open ? 'on' : ''}" data-act="talk" title="${open ? '收起討論' : '打開討論，可以寫下想法'}">💬 ${talk.length ? `討論 ${talk.length}` : '討論'}${open ? ' ▾' : ''}</button>`}</div></div>
+      : `<div class="t">${esc(t.text)}</div>${t.note ? `<div class="note clamp">${esc(t.note)}</div>` : ''}`}
+      <div class="meta">${t.priv ? `<span class="tag lock">🔒 私密${hide ? '' : '<button class="ic" data-act="hide" title="遮起來" style="width:auto;height:auto;padding:0 2px;font-size:11px">遮</button>'}</span>` : ''}${dl ? `<span class="tag ${n < 0 ? 'late' : n === 0 ? 'today' : ''}">📅 ${dl}</span>` : ''}<span class="tag" title="${fw}">${fi}</span>${hide || !st.count ? '' : `${fresh ? '<span class="tag new">新</span>' : ''}<span class="tag st s${st.step}">${st.step === 2 ? `🙋 等你回答 ${st.pending.length} 題` : st.step === 3 ? '⏳ 等 Claude' : '💡 有建議'}</span><span class="tag">💬 ${st.count}</span>`}</div></div>
     <div class="acts">
       <button class="ic star ${t.star ? 'on' : ''}" data-act="star" title="${t.star ? '取消重要' : '標成重要'}">${t.star ? '★' : '☆'}</button>
       <button class="ic lock ${t.priv ? 'on' : ''}" data-act="priv" title="${t.priv ? '取消私密' : '標成私密（畫面上遮起來）'}">${t.priv ? '🔒' : '🔓'}</button>
       <label class="ic" title="改期限" style="position:relative">📅<input type="date" data-act="due" value="${t.due || ''}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
       <button class="ic" data-act="del" title="刪掉">🗑</button>
     </div>
-    ${hide || !open ? '' : `<div class="talk">
-      ${`${talk.map((m) => { const [wi, wn] = WHO[m.who] || WHO.me; return `<div class="msg"><div class="who" title="${wn}">${wi}</div><div class="bd"><span class="when">${wn} · ${when(m.at)}</span>${md(m.text)}</div></div>`; }).join('')}
-      <form data-talkform="${t.id}"><textarea placeholder="寫下你的想法…（Enter 送出、Shift+Enter 換行）" aria-label="寫下想法"></textarea><button class="btn pri sm" type="submit">送出</button></form>`}
-    </div>`}
+    <span class="go" aria-hidden="true">›</span>
   </div>`;
 }
+
+/* ═══════════ 個案視窗 ═══════════ */
+const STEPS = ['記下', '有建議', '等你回答', '等 Claude', '完成'];
+function openCase(id, push = true) {
+  const t = mine.find((x) => x.id === id && !x.deleted);
+  if (!t) return;
+  ui.caseId = id; ui.caseSig = '';
+  if (push && location.hash !== `#case/${id}`) { history.pushState(null, '', `#case/${id}`); ui.pushed = true; }
+  const d = $('#case');
+  d.classList.remove('closing');
+  if (!d.open) d.showModal();
+  renderCase(true);
+  $('#cvBd').scrollTop = 0;
+  if (V.caseState(t).step === 2) setTimeout(() => $('#cvText').focus({ preventScroll: true }), 350);
+}
+function closeCase(fromNav = false) {
+  const d = $('#case');
+  if (!d.open) return;
+  markSeen(ui.caseId, V.caseState(mine.find((x) => x.id === ui.caseId)).lastClaudeAt);
+  ui.caseId = '';
+  d.classList.add('closing');
+  setTimeout(() => { d.close(); d.classList.remove('closing'); render(); }, 170);
+  if (!fromNav) { if (ui.pushed) history.back(); else history.replaceState(null, '', location.pathname + location.search); }
+  ui.pushed = false;
+}
+function caseFromHash() {
+  const m = location.hash.match(/^#case\/(.+)$/);
+  if (m && m[1] !== ui.caseId) openCase(decodeURIComponent(m[1]), false);
+  else if (!m && ui.caseId) closeCase(true);
+}
+window.addEventListener('hashchange', caseFromHash);
+
+function renderCase(force = false) {
+  if (!ui.caseId) return;
+  const t = mine.find((x) => x.id === ui.caseId);
+  if (!t || t.deleted) return closeCase();
+  const sig = JSON.stringify([t, C.ymd(now())]);
+  if (!force && sig === ui.caseSig) return;
+  ui.caseSig = sig;
+  const st = V.caseState(t), talk = Array.isArray(t.talk) ? t.talk : [];
+  const dl = C.dueLabel(t.due, now()), n = C.daysLeft(t.due, now());
+  const [fi, fw] = FROM[t.from] || FROM.web;
+  const pet = critterSvg(st.step === 4 ? 'happy' : st.step === 2 ? 'open' : st.step === 0 ? 'sleep' : 'open', 'clip');
+  const pct = (st.step / (STEPS.length - 1)) * 80;
+  $('#cvHd').innerHTML = `
+    <div class="cv-top">
+      <div class="cv-pet">${pet}</div>
+      <div>
+        <div class="cv-kick">CASE · 討論個案</div>
+        <h2 class="cv-ttl" id="cvTitle" data-cact="title" title="點一下修改">${esc(t.text)}</h2>
+        <div class="cv-chips">
+          ${t.star ? '<span class="chip">⭐ 重要</span>' : ''}
+          ${dl ? `<span class="chip ${n < 0 ? 'late' : n <= 7 ? 'soon' : ''}">📅 ${n < 0 ? dl : n === 0 ? '今天到期' : `${t.due.slice(5).replace('-', '/')} 前 · 剩 <b>${n}</b> 天`}</span>` : ''}
+          <span class="chip">${fi} ${fw}</span>
+          ${st.count ? `<span class="chip">💬 <b>${st.count}</b> 則討論</span>` : ''}
+          ${t.priv ? '<span class="chip">🔒 私密</span>' : ''}
+        </div>
+        ${t.note ? `<p class="cv-note">${esc(t.note)}</p>` : ''}
+      </div>
+      <div class="cv-x">
+        <button class="ic" data-cact="fin" title="${t.doneAt ? '改回還沒做' : '做完了'}">${t.doneAt ? '↺' : '✓'}</button>
+        <button class="ic star ${t.star ? 'on' : ''}" data-cact="star" title="${t.star ? '取消重要' : '標成重要'}">${t.star ? '★' : '☆'}</button>
+        <label class="ic" title="改期限" style="position:relative">📅<input type="date" data-cact="due" value="${t.due || ''}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+        <button class="ic close" data-cact="close" title="關閉（Esc）" aria-label="關閉">✕</button>
+      </div>
+    </div>
+    <div class="cv-steps" aria-label="進度：${st.label}">
+      <span class="bar" style="width:calc(${pct}% - ${pct ? 0 : 0}px)"></span>
+      ${STEPS.map((s, i) => `<div class="cv-step ${i < st.step ? 'on' : ''} ${i === st.step ? 'cur' : ''}">${i === st.step ? `<span class="mini">${critterSvg(i === 4 ? 'happy' : 'open', '')}</span>` : ''}<b></b>${s}</div>`).join('')}
+    </div>`;
+
+  // 等你回答：釘在最上面
+  const pin = st.step === 2 ? `<section class="cv-pin" id="cvPin"><h3>🙋 等你回答 <span class="n">${st.pending.length}</span><span style="font-weight:500;font-size:12.5px;color:#9a6a10">回答完，Claude 才能接著排</span></h3>
+    ${st.pending.map((q, i) => `<div class="cv-q"><span class="qn">${i + 1}</span><span class="qt">${V.inline(q)}</span><button class="btn sm" data-cact="answer" data-q="${esc(q)}">回答這題</button></div>`).join('')}</section>` : '';
+
+  // 討論：太長時只展開最後 3 則
+  const SHOW = 3, hidden = ui.showAll === t.id ? 0 : Math.max(0, talk.length - SHOW);
+  const msgs = talk.slice(hidden).map((m, k) => {
+    const isLastC = m === st.lastC;
+    if (m.who === 'claude') return `<div class="cv-msg" style="--i:${k}"><div class="cv-av">${smallCritter('open')}</div><div><div class="cv-who"><b>Claude 特助</b> · ${when(m.at)}</div>${V.claudeHtml(m.text, { skipAsk: isLastC && st.step === 2 })}</div></div>`;
+    return `<div class="cv-msg me" style="--i:${k}"><div><div class="cv-who"><b>我</b> · ${when(m.at)}</div><div class="cv-bub">${esc(m.text)}</div></div><div class="cv-av">🙋</div></div>`;
+  }).join('');
+  $('#cvBd').innerHTML = talk.length
+    ? `${pin}<div class="cv-thread">${hidden ? `<button class="btn sm cv-more" data-cact="all">看較早的 ${hidden} 則討論</button>` : ''}${msgs}</div>`
+    : `<div class="cv-empty">${critterSvg('sleep', '')}<b style="color:var(--ink2)">這件還沒有討論</b>在下面寫下你的想法，或跟 Claude 說「幫我想一下這件」。</div>`;
+}
+
 function feedRow(i, sub = '') {
   return `<div class="row" data-fid="${esc(i.id)}">
     <button class="ck" data-act="ffin" aria-label="做了">${CHECK}</button>
@@ -512,6 +782,7 @@ function render() {
   s.classList.toggle('off', !ui.online);
   s.querySelector('span').textContent = DEMO ? '示範資料' : !ui.online ? '離線' : '已連線';
   $('#err').innerHTML = ui.err ? `<div class="err">${esc(ui.err)}</div>` : '';
+  if (ui.caseId) renderCase(); else if (/^#case\//.test(location.hash) && mine.length) caseFromHash();
 }
 function ago(t) {
   const m = Math.round((now() - t) / 60000);
@@ -520,8 +791,13 @@ function ago(t) {
 
 /* ═══════════ 事件 ═══════════ */
 document.addEventListener('click', (e) => {
+  // 個案視窗裡的按鈕
+  const cb = e.target.closest('[data-cact]');
+  if (cb) return caseAct(cb, e);
+  if (e.target === $('#case')) return closeCase();   // 點視窗外面（backdrop）
   const b = e.target.closest('[data-act],[data-undo],[data-fundo]');
-  if (!b) return;
+  // 整列都可以點：沒點在按鈕上就打開個案
+  if (!b || b.dataset.act === 'edit') { const r = e.target.closest('.row.tc[data-open]'); if (r && !e.target.closest('a,input,label')) openCase(r.dataset.id); return; }
   if (b.dataset.undo) return patch(b.dataset.undo, { doneAt: undefined });
   if (b.dataset.fundo) return undoFeed(b.dataset.fundo);
   const row = b.closest('.row'), id = row?.dataset.id, fid = row?.dataset.fid;
@@ -533,7 +809,6 @@ document.addEventListener('click', (e) => {
     case 'priv': { const t = mine.find((x) => x.id === id); ui.reveal.delete(id); patch(id, { priv: !t.priv }); say(t.priv ? '取消私密了' : '標成私密，畫面上幫你遮起來 🔒'); return; }
     case 'reveal': ui.reveal.add(id); return render();
     case 'hide': ui.reveal.delete(id); return render();
-    case 'talk': { ui.talkOpen.has(id) ? ui.talkOpen.delete(id) : ui.talkOpen.add(id); render(); if (ui.talkOpen.has(id)) row.querySelector?.('textarea'); return; }
     case 'grp': { const g = b.closest('.grp').dataset.g; ui.open.has(g) ? ui.open.delete(g) : ui.open.add(g); b.closest('.grp').classList.toggle('open'); b.querySelector('.gp').textContent = ui.open.has(g) ? '' : (C.model({ mine, done, feed }).groups.find((x) => x.id === g)?.items[0]?.line || ''); return; }
     case 'edit': {
       if (b.isContentEditable) return;
@@ -546,20 +821,59 @@ document.addEventListener('click', (e) => {
     }
   }
 });
+function caseAct(b, e) {
+  const id = ui.caseId, t = mine.find((x) => x.id === id);
+  if (!t) return;
+  switch (b.dataset.cact) {
+    case 'close': return closeCase();
+    case 'all': ui.showAll = id; return renderCase(true);
+    case 'star': patch(id, { star: !t.star }); return;
+    case 'fin': {
+      if (t.doneAt) { patch(id, { doneAt: undefined }); return; }
+      celebrate(b, t.text); patch(id, { doneAt: now() });
+      setTimeout(closeCase, 900); return;
+    }
+    case 'answer': {
+      const ta = $('#cvText'), q = b.dataset.q;
+      ta.value = `${ta.value ? ta.value.trimEnd() + '\n' : ''}${q.replace(/\*\*/g, '').replace(/[？?]\s*$/, '')}：`;
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); cvSize();
+      b.closest('.cv-q').style.opacity = .55; return;
+    }
+    case 'title': {
+      if (b.isContentEditable) return;
+      b.contentEditable = 'true'; b.focus();
+      document.getSelection().selectAllChildren(b); document.getSelection().collapseToEnd();
+      const fin = (keep) => { b.contentEditable = 'false'; b.onblur = null; const v = b.textContent.trim(); if (keep && v && v !== t.text) patch(id, { text: v.slice(0, 120) }); else renderCase(true); };
+      b.onkeydown = (k) => { if (k.key === 'Enter' && !k.isComposing) { k.preventDefault(); fin(true); } if (k.key === 'Escape') { k.preventDefault(); k.stopPropagation(); fin(false); } };
+      b.onblur = () => fin(true);
+      return;
+    }
+  }
+}
+function cvSize() { const t = $('#cvText'); t.style.height = 'auto'; t.style.height = Math.min(180, t.scrollHeight) + 'px'; }
+function sendCase() {
+  const ta = $('#cvText'), v = ta.value.trim(), id = ui.caseId;
+  if (!v || !id) return;
+  const t = mine.find((x) => x.id === id);
+  patch(id, { talk: [...(Array.isArray(t.talk) ? t.talk : []), { at: now(), who: 'me', text: v.slice(0, 4000) }] });
+  ta.value = ''; cvSize();
+  toast('記下你的想法了，Claude 下次會接著回');
+  requestAnimationFrame(() => { const bd = $('#cvBd'); bd.scrollTop = bd.scrollHeight; });
+}
+$('#cvForm').addEventListener('submit', (e) => { e.preventDefault(); sendCase(); });
+$('#cvText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendCase(); } });
+$('#cvText').addEventListener('input', cvSize);
+$('#case').addEventListener('cancel', (e) => { e.preventDefault(); closeCase(); });   // Esc
+// 鍵盤：列上按 Enter／空白鍵也能打開
+document.addEventListener('keydown', (e) => {
+  const r = e.target.closest?.('.row.tc[data-open]');
+  if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCase(r.dataset.id); }
+});
 document.addEventListener('change', (e) => {
+  if (e.target.dataset.cact === 'due') { patch(ui.caseId, { due: e.target.value || undefined }); return; }
   if (e.target.dataset.act === 'due') { const id = e.target.closest('.row').dataset.id; patch(id, { due: e.target.value || undefined }); }
 });
 $('#addForm').addEventListener('submit', (e) => { e.preventDefault(); addFromInput(); });
-// 討論：寫下自己的想法（存在待辦的 talk 陣列，Claude 也會接著寫）
-function addTalk(form) {
-  const id = form.dataset.talkform, ta = form.querySelector('textarea'), v = ta.value.trim();
-  if (!v) return;
-  const t = mine.find((x) => x.id === id);
-  patch(id, { talk: [...(Array.isArray(t.talk) ? t.talk : []), { at: now(), who: 'me', text: v.slice(0, 4000) }] });
-  toast('記下你的想法了');
-}
-document.addEventListener('submit', (e) => { const f = e.target.closest('[data-talkform]'); if (f) { e.preventDefault(); addTalk(f); } });
-document.addEventListener('keydown', (e) => { const f = e.target.closest?.('[data-talkform]'); if (f && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addTalk(f); } });
 $('#addText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); addFromInput(); } });
 $('#addText').addEventListener('input', autosize);
 $('#addStar').addEventListener('change', () => $('#starTog').classList.toggle('on', $('#addStar').checked));
@@ -575,6 +889,10 @@ function loadDemo() {
   mine = [
     { id: 'd1', text: '寄出講座的供應商資料表', at: t - 5 * day, u: t, star: true, due: C.ymd(t), from: 'web' },
     { id: 'd2', text: '回覆客戶的合約寄送', at: t - 3 * day, u: t, star: true, from: 'claude', note: '對方說月底前要', talk: [{ at: t - 3600_000, who: 'me', text: '合約條款第 5 條想再確認' }, { at: t - 1800_000, who: 'claude', text: '### 建議\n- 先問 **付款天數**\n- 再確認著作權歸屬' }] },
+    { id: 'd8', text: '週末聚餐：幫我挑一間好聊天的餐廳', at: t - day, u: t, star: true, due: C.ymd(t + 6 * day), from: 'claude', note: '大約 6 個人，晚上 7 點半', talk: [
+      { at: t - 7200_000, who: 'me', text: '想找好吃、方便、可以輕鬆聊天的地方' },
+      { at: t - 3600_000, who: 'claude', text: '### 三個選擇\n- **A. 巷口台菜（首推）**：合菜份量大，半包廂好聊天\n  - 每人：約 800 元\n  - 交通：捷運站走 3 分鐘\n  - 訂位：電話，一個月前開放\n- **B. 小火鍋屋**：一人一鍋，冬天很暖\n  - 每人：約 650 元\n  - 包廂：6–10 人\n- **C. 義式餐酒館**：氣氛好，適合慶祝\n  - 每人：約 1,200 元\n  - 注意：週六比較吵\n### 我的建議\n人數 6 人走 **A**，好吃又不貴；想要儀式感走 C。\n### 要先回答我\n- 大概幾個人？\n- 每人預算大約多少？\n### 來源\n- 範例食記：https://example.com/a\n- 範例訂位頁：https://example.com/b' },
+    ] },
     { id: 'd7', text: '私密的一件事', at: t - day, u: t, priv: true, from: 'web' },
     { id: 'd3', text: '整理下週課程的講義大綱', at: t - 2 * day, u: t, due: C.ymd(t + 3 * day), from: 'me' },
     { id: 'd4', text: '買羽球', at: t - day, u: t, from: 'me' },
