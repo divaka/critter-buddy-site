@@ -221,3 +221,9 @@ h2 small { font-size: .55em; color: var(--dim); font-family: inherit; }
   .vlog li.origin { padding-left: calc(110px + .8rem); }
   .vlog h3 { font-size: 1.05rem; }
 }
+
+/* 牠厲害在哪：四個大招 */
+.cards.power { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .cards.power { grid-template-columns: repeat(2, 1fr); } }
+.power-lead { max-width: 46em; color: var(--dim); line-height: 1.7; margin: 0 0 1.4rem; }
+.power-src { margin: 1.2rem 0 0; font-size: .85rem; color: var(--dim); }

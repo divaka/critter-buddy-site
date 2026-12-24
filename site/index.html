@@ -21,6 +21,7 @@
   <nav>
     <a href="#play">玩玩看</a>
     <a href="#what">牠會做什麼</a>
+    <a href="#power">厲害在哪</a>
     <a href="#guide">使用說明</a>
     <a href="#places-sec">地點</a>
     <a href="#events-sec">事件</a>
@@ -115,7 +116,36 @@
       <canvas data-act="todo"></canvas>
       <figcaption><b>你的特助</b>幫你記事、巡各專案的待辦，重要的事提醒你；網頁版的<a href="me/">特助與待辦提醒</a>跟面板同步（本人登入）。</figcaption>
     </figure>
+    <figure class="card">
+      <canvas data-act="wave" data-buddy="friend"></canvas>
+      <figcaption><b>你的分身</b>把幾件待辦分給一隊 AI 幫手同時做，你只跟牠講話；開跑前一定先問你。</figcaption>
+    </figure>
   </div>
+</section>
+
+<!-- ===== 牠厲害在哪 ===== -->
+<section id="power" class="sec">
+  <h2>牠厲害在哪 <small>四個大招</small></h2>
+  <p class="power-lead">小怪獸是你的分身。平常陪你，遇到大件的事，牠可以請 Claude 用下面四種做法。這四種都很耗額度，所以牠只幫你把話寫好，你按 Enter 才送出，Claude 還會先講規模、等你說好才動手。</p>
+  <div class="cards power">
+    <figure class="card">
+      <canvas data-act="wave" data-buddy="friend"></canvas>
+      <figcaption><b>👥 多代理</b>牠當主控，一隊幫手各做一件。適合彼此不相干的幾件事。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="type"></canvas>
+      <figcaption><b>🔁 驗到過</b>一直做到另一個幫手檢查通過才停。適合放著跑的工作。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="type" data-buddy="cat"></canvas>
+      <figcaption><b>🧱 大量改</b>幾十、幾百個檔案照同一條規則改，拆給多個幫手。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="todo"></canvas>
+      <figcaption><b>📓 長期案</b>跨好幾週的事，用筆記加版本紀錄記住進度，下次接得上。</figcaption>
+    </figure>
+  </div>
+  <p class="power-src">做法參考：<a href="https://rjcorwin.github.io/blog/from-one-claude-code-session-to-a-team-of-agents.html">RJ Corwin〈From one Claude Code session to a team of agents〉</a>、<a href="https://code.claude.com/docs/en/agents">Claude Code 官方文件〈Run agents in parallel〉</a>。「先問再跑」是我們自己加的規矩。</p>
 </section>
 
 <!-- ===== 使用說明 ===== -->
@@ -174,6 +204,14 @@
       <h3><i>6</i>叫牠表演</h3>
       <p>跟 Claude 說「叫小怪獸跳舞」「去巴黎」，牠就表演 30 秒或飛過去。</p>
     </li>
+    <li class="step">
+      <div class="shot term">
+        <div class="t-band small">📋 我的待辦 <span class="t-btn hot">👥 派分身</span> <span class="t-btn">💪 大招</span></div>
+        <div class="t-line dim">› 小怪獸是我的分身，想把這幾件待辦分給一隊 agent…先不要開始</div>
+      </div>
+      <h3><i>7</i>派分身、用大招</h3>
+      <p>首頁按「👥 派分身」，或點開一件待辦按「💪 大招」。牠把話放進輸入框，你看過按 Enter；Claude 先講分工與耗多少，你說好才跑。</p>
+    </li>
   </ol>
   <details class="more">
     <summary>⚙️ 設定（/config）</summary>
@@ -230,7 +268,8 @@
 <section class="sec log">
   <h2>版本紀錄</h2>
   <ol class="vlog">
-    <li class="now"><canvas data-act="dance" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.12</b><span>12/05</span><i>目前版本</i></p><h3>叫牠做事</h3><p>說「跳舞」「去巴黎」，牠馬上表演或飛過去。左上多了 ✈ 出發、🏠 回家兩顆鈕。</p></div></li>
+    <li class="now"><canvas data-act="wave" data-buddy="friend" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.13</b><span>12/25</span><i>目前版本</i></p><h3>你的分身、四個大招</h3><p>首頁多一顆「👥 派分身」，每件待辦多一顆「💪 大招」。都只放草稿，Claude 先問你才跑。</p></div></li>
+    <li><canvas data-act="dance" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.12</b><span>12/05</span></p><h3>叫牠做事</h3><p>說「跳舞」「去巴黎」，牠馬上表演或飛過去。左上多了 ✈ 出發、🏠 回家兩顆鈕。</p></div></li>
     <li><canvas data-act="game" data-buddy="cat" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.11</b><span>12/04</span></p><h3>100 件隨機小事</h3><p>你忙牠也忙：Claude 改檔牠打字、讀檔牠看報告；閒下來就運動、打電動，貓狗朋友也會來找牠。</p></div></li>
     <li><canvas data-act="wave" data-hour="10" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.10</b><span>12/04</span></p><h3>有自己的聲音</h3><p>用本機 AI 設計的卡通嗓音說話。只有聊天時才開，平常不佔記憶體。</p></div></li>
     <li><canvas data-act="stretch" data-hour="17.5" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.9</b><span>12/04</span></p><h3>每 30 分鐘叫你休息</h3><p>時間到牠跳出來、發通知；休息那 5 分鐘話送不出去，讓你真的離開螢幕。</p></div></li>
