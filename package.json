@@ -3,7 +3,12 @@
   "private": true,
   "scripts": {
     "sync": "sh scripts/sync-engine.sh",
-    "build": "npx esbuild src/main.ts --bundle --minify --target=es2020 --outfile=site/app.js",
-    "dev": "npx esbuild src/main.ts --bundle --target=es2020 --outfile=site/app.js --watch"
+    "build": "npx esbuild src/main.ts --bundle --minify --target=es2020 --outfile=site/app.js && npm run build:world",
+    "dev": "npx esbuild src/main.ts --bundle --target=es2020 --outfile=site/app.js --watch",
+    "build:world": "esbuild src/world/main.ts --bundle --minify --format=esm --target=es2022 --outfile=site/world.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
   }
 }

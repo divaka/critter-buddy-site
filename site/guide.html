@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="bingbot" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>玩玩看與使用說明｜小怪獸夥伴</title>
+<meta name="description" content="住在 Claude Code 側邊面板裡的像素小怪獸：陪你工作、跟著 Claude 打字看報告、每 30 分鐘叫你休息、會說話、會去 90 個地方旅行。">
+<meta property="og:title" content="小怪獸夥伴">
+<meta property="og:description" content="在 Claude Code 旁邊陪你工作的像素小怪獸">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="./">🧡 小怪獸夥伴</a>
+  <nav>
+    <a href="#play">玩玩看</a>
+    <a href="#what">牠會做什麼</a>
+    <a href="#power">厲害在哪</a>
+    <a href="#guide">使用說明</a>
+    <a href="#places-sec">地點</a>
+    <a href="#events-sec">事件</a>
+    <a href="#faq">問答</a>
+    <a href="skills/">🌳 技能樹</a>
+    <a href="me/">📋 我的特助</a>
+  </nav>
+</header>
+
+<!-- ===== 主舞台 ===== -->
+<section class="hero" id="play">
+  <h1>在 Claude Code 旁邊<br>陪你工作的<em>像素小怪獸</em></h1>
+  <p class="lead">牠會跟著你工作、叫你休息、說話、到處旅行。<b>直接在下面跟牠玩</b>。</p>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="stage-canvas" aria-label="小怪獸的像素場景"></canvas>
+      <div class="bar">
+        <button id="go" class="pill">✈ 出發</button>
+        <button id="home" class="pill">🏠 回家</button>
+      </div>
+      <button id="eye" class="eye" aria-label="點眼睛跟小怪獸說話"><span>點我眼睛</span></button>
+      <button id="bubble" class="bubble" aria-label="摸摸小怪獸"></button>
+      <button id="chip" class="chip"></button>
+      <form id="chat" class="chat" hidden>
+        <div class="chat-head">👂 小怪獸在聽 <button type="button" id="chat-close">聊完了</button></div>
+        <div class="chat-row">
+          <input id="chat-input" autocomplete="off" placeholder="說說看：跳舞、打羽球、去巴黎…">
+          <button class="pill send">說</button>
+        </div>
+        <div class="chips">
+          <button type="button" data-say="跳舞">💃 跳舞</button>
+          <button type="button" data-say="打羽球">🏸 打羽球</button>
+          <button type="button" data-say="伏地挺身">💪 伏地挺身</button>
+          <button type="button" data-say="跟貓一起做瑜伽">🐱 跟貓做瑜伽</button>
+          <button type="button" data-say="去巴黎">🇫🇷 去巴黎</button>
+          <button type="button" data-say="去九份">🏮 去九份</button>
+          <button type="button" data-say="回家">🏠 回家</button>
+        </div>
+      </form>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="時間">
+        <span>⏰</span>
+        <button data-hour="auto" aria-pressed="true">現在</button>
+        <button data-hour="dawn" aria-pressed="false">清晨</button>
+        <button data-hour="day" aria-pressed="false">白天</button>
+        <button data-hour="dusk" aria-pressed="false">黃昏</button>
+        <button data-hour="night" aria-pressed="false">晚上</button>
+      </div>
+      <div class="seg" role="group" aria-label="天氣">
+        <span>🌦</span>
+        <button data-sky="auto" aria-pressed="true">真實天氣</button>
+        <button data-sky="clear" aria-pressed="false">晴</button>
+        <button data-sky="rain" aria-pressed="false">雨</button>
+        <button data-sky="snow" aria-pressed="false">雪</button>
+      </div>
+      <button id="sound" class="pill ghost">🔇 聲音關</button>
+    </div>
+    <ul class="hints">
+      <li><b>點眼睛</b>跟牠說話</li>
+      <li><b>點泡泡</b>摸摸牠</li>
+      <li><b>點天氣</b>聽今天幾度</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 牠會做什麼 ===== -->
+<section id="what" class="sec">
+  <h2>牠會做什麼</h2>
+  <div class="cards">
+    <figure class="card">
+      <canvas data-act="type" data-buddy="cat"></canvas>
+      <figcaption><b>跟著 Claude 工作</b>Claude 改檔，牠就跑去打字；讀檔，牠就看報告。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="stretch" data-hour="17.5"></canvas>
+      <figcaption><b>叫你休息</b>工作 30 分鐘，牠跳出來叫你起來動一動。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-face="talk"></canvas>
+      <figcaption><b>會說話</b>點牠眼睛聊天，牠用自己的聲音回你。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-place="paris" data-act="photo" data-hour="21"></canvas>
+      <figcaption><b>到處旅行</b>台北 60 個、世界 30 個地方，照當地天氣與時間。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="badminton" data-buddy="friend"></canvas>
+      <figcaption><b>100 個小事</b>運動、打電動、喝珍奶，朋友也會來找牠。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="todo"></canvas>
+      <figcaption><b>你的特助</b>幫你記事、巡各專案的待辦，重要的事提醒你；網頁版的<a href="me/">特助與待辦提醒</a>跟面板同步（本人登入）。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="wave" data-buddy="friend"></canvas>
+      <figcaption><b>你的分身</b>把幾件待辦分給一隊 AI 幫手同時做，你只跟牠講話；開跑前一定先問你。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="read" data-hour="10"></canvas>
+      <figcaption><b>會長技能</b>跟 32 位同事學，考過才亮一顆，<a href="skills/">看牠的技能樹</a>。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 牠厲害在哪 ===== -->
+<section id="power" class="sec">
+  <h2>牠厲害在哪 <small>四個大招</small></h2>
+  <p class="power-lead">小怪獸是你的分身。平常陪你，遇到大件的事，牠可以請 Claude 用下面四種做法。這四種都很耗額度，所以牠只幫你把話寫好，你按 Enter 才送出，Claude 還會先講規模、等你說好才動手。</p>
+  <div class="cards power">
+    <figure class="card">
+      <canvas data-act="wave" data-buddy="friend"></canvas>
+      <figcaption><b>👥 多代理</b>牠當主控，一隊幫手各做一件。適合彼此不相干的幾件事。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="type"></canvas>
+      <figcaption><b>🔁 驗到過</b>一直做到另一個幫手檢查通過才停。適合放著跑的工作。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="type" data-buddy="cat"></canvas>
+      <figcaption><b>🧱 大量改</b>幾十、幾百個檔案照同一條規則改，拆給多個幫手。</figcaption>
+    </figure>
+    <figure class="card">
+      <canvas data-act="todo"></canvas>
+      <figcaption><b>📓 長期案</b>跨好幾週的事，用筆記加版本紀錄記住進度，下次接得上。</figcaption>
+    </figure>
+  </div>
+  <p class="power-src">做法參考：<a href="https://rjcorwin.github.io/blog/from-one-claude-code-session-to-a-team-of-agents.html">RJ Corwin〈From one Claude Code session to a team of agents〉</a>、<a href="https://code.claude.com/docs/en/agents">Claude Code 官方文件〈Run agents in parallel〉</a>。「先問再跑」是我們自己加的規矩。</p>
+</section>
+
+<!-- ===== 使用說明 ===== -->
+<section id="guide" class="sec guide">
+  <h2>使用說明</h2>
+  <ol class="steps">
+    <li class="step">
+      <div class="shot term">
+        <div class="t-line dim">› /plugin install board-critter-term</div>
+        <div class="t-band">🧡 小怪獸想陪你，要叫牠出來嗎？ <span class="t-btn hot">好呀</span> <span class="t-btn">這次不用</span></div>
+      </div>
+      <h3><i>1</i>安裝、叫牠出來</h3>
+      <p>安裝後開新對話，輸入框上方問你，按「好呀」。之後也可以打 <code>/critter</code>。</p>
+    </li>
+    <li class="step">
+      <div class="shot pane">
+        <canvas data-act="type" data-cols="48" data-rows="18"></canvas>
+        <div class="p-bubble">🧡 改好一段了，耶！</div>
+        <div class="p-board">🎯 感謝別人 20 次<br>🤝 45 天沒聯絡小明<br>📈 IG 觀看 +12%</div>
+      </div>
+      <h3><i>2</i>上面陪你、下面三則小事</h3>
+      <p>上面是療癒區；下面木頭板是今天的一件該做的、一件生活的、一則好消息。</p>
+    </li>
+    <li class="step">
+      <div class="shot pane">
+        <canvas data-face="talk" data-cols="48" data-rows="18"></canvas>
+        <div class="p-eye"></div>
+        <div class="p-bubble">🗣 好呀，我們去九份！</div>
+        <div class="t-band small">👂 小怪獸在聽：現在說的話會給牠 <span class="t-btn">聊完了</span></div>
+      </div>
+      <h3><i>3</i>點眼睛聊天</h3>
+      <p>點牠眼睛 → 在輸入框說話或打字 → 牠回你，還會照做。再點一次眼睛結束。</p>
+    </li>
+    <li class="step">
+      <div class="shot pane">
+        <canvas data-place="kyoto" data-hour="17.5" data-cols="48" data-rows="18"></canvas>
+        <div class="p-btns"><span>✈ 出發</span><span>🏠 回家</span></div>
+        <div class="p-chip">📍台北 24°（19–26°）☀️ 降雨 10%　🇯🇵京都 12°</div>
+      </div>
+      <h3><i>4</i>出發、回家、看天氣</h3>
+      <p>左上 ✈ 隨機去一個地方、🏠 回台北。地上的天氣點一下看整天。</p>
+    </li>
+    <li class="step">
+      <div class="shot term">
+        <canvas data-act="stretch" data-cols="48" data-rows="14"></canvas>
+        <div class="t-band">🧡 工作 30 分鐘了，休息 5 分鐘再回來 <span class="t-btn hot">我去休息了</span> <span class="t-btn">再 10 分鐘</span></div>
+      </div>
+      <h3><i>5</i>每 30 分鐘叫你休息</h3>
+      <p>牠會跳出來、出聲、發通知。按「我去休息了」，5 分鐘內話送不出去。</p>
+    </li>
+    <li class="step">
+      <div class="shot term">
+        <div class="t-line">› 叫小怪獸跳舞</div>
+        <canvas data-act="dance" data-buddy="frog" data-cols="48" data-rows="16"></canvas>
+      </div>
+      <h3><i>6</i>叫牠表演</h3>
+      <p>跟 Claude 說「叫小怪獸跳舞」「去巴黎」，牠就表演 30 秒或飛過去。</p>
+    </li>
+    <li class="step">
+      <div class="shot term">
+        <div class="t-band small">📋 我的待辦 <span class="t-btn hot">👥 派分身</span> <span class="t-btn">💪 大招</span></div>
+        <div class="t-line dim">› 小怪獸是我的分身，想把這幾件待辦分給一隊 agent…先不要開始</div>
+      </div>
+      <h3><i>7</i>派分身、用大招</h3>
+      <p>首頁按「👥 派分身」，或點開一件待辦按「💪 大招」。牠把話放進輸入框，你看過按 Enter；Claude 先講分工與耗多少，你說好才跑。</p>
+    </li>
+  </ol>
+  <details class="more">
+    <summary>⚙️ 設定（/config）</summary>
+    <table>
+      <tr><th>工作多久要休息</th><td>預設 30 分鐘，0＝關掉</td></tr>
+      <tr><th>休息幾分鐘</th><td>預設 5 分鐘</td></tr>
+      <tr><th>小怪獸的聲音</th><td>本機 AI 嗓子叫不起來時改用的 Mac 語音；留空＝不出聲</td></tr>
+      <tr><th>自動抓城市／世界城市</th><td>用網路位置找你在哪、每次抽一個世界城市</td></tr>
+      <tr><th>多久提醒一次</th><td>閒著時隔多久提一件該做的事</td></tr>
+      <tr><th>開場詢問</th><td>開新對話時要不要先問</td></tr>
+    </table>
+  </details>
+</section>
+
+<!-- ===== 地點圖鑑 ===== -->
+<section id="places-sec" class="sec">
+  <h2>地點圖鑑 <small><span id="place-total"></span> 個</small></h2>
+  <div class="tabs">
+    <div class="seg"><button data-area="taipei" aria-pressed="true">🏙 台北 60</button><button data-area="world" aria-pressed="false">🌏 世界 30</button></div>
+    <div class="seg"><button data-gnight="day" aria-pressed="true">☀️ 白天</button><button data-gnight="night" aria-pressed="false">🌙 晚上</button></div>
+  </div>
+  <p class="tip">點一個，小怪獸就飛過去。</p>
+  <div id="places" class="grid places"></div>
+</section>
+
+<!-- ===== 事件圖鑑 ===== -->
+<section id="events-sec" class="sec">
+  <h2>事件圖鑑 <small><span id="event-total"></span> 個</small></h2>
+  <div class="tabs">
+    <div class="seg">
+      <button data-cat="work" aria-pressed="true">💻 陪你工作</button>
+      <button data-cat="sport" aria-pressed="false">🏸 運動</button>
+      <button data-cat="play" aria-pressed="false">🎮 玩</button>
+      <button data-cat="life" aria-pressed="false">🧋 生活</button>
+      <button data-cat="world" aria-pressed="false">🌦 天氣與地方</button>
+    </div>
+    <span class="tip" id="event-count"></span>
+  </div>
+  <p class="tip">滑過去會動，點一下小怪獸就表演。</p>
+  <div id="events" class="grid events"></div>
+</section>
+
+<!-- ===== 問答 ===== -->
+<section id="faq" class="sec faq">
+  <h2>問答</h2>
+  <details><summary>會不會很吵、一直打斷我？</summary><p>平常只在面板裡動，不出聲。只有休息提醒會出聲叫你；聊天時才講話。都可以在 /config 關掉。</p></details>
+  <details><summary>會不會很佔電腦資源？</summary><p>畫面是終端機的文字格子，幾乎不吃資源。牠的聲音用本機 AI 模型，只在你點眼睛聊天時才開（約 3GB 記憶體），聊完馬上關。</p></details>
+  <details><summary>我的資料會送去哪裡？</summary><p>天氣問 Open-Meteo（只送座標）；聊天走你自己的 Claude；聲音在你電腦上做。小怪獸不寫任何資料，要改東西一律交給 Claude、由你按 Enter。</p></details>
+  <details><summary>網頁版跟終端機版一樣嗎？</summary><p>畫面引擎、90 個地點、100 個事件都是同一份程式。網頁版的聊天不連 AI，只聽得懂表演、旅行和打招呼。</p></details>
+  <details><summary>怎麼安裝？</summary><p>目前還沒公開下載。想試用的話寫信到 <a href="mailto:foxfirejack@gmail.com">foxfirejack@gmail.com</a>，作者會回信給你安裝方式。</p></details>
+</section>
+
+<!-- ===== 版本 ===== -->
+<section class="sec log">
+  <h2>版本紀錄</h2>
+  <ol class="vlog">
+    <li class="now"><canvas data-act="wave" data-buddy="friend" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.13</b><span>12/25</span><i>目前版本</i></p><h3>你的分身、四個大招</h3><p>首頁多一顆「👥 派分身」，每件待辦多一顆「💪 大招」。都只放草稿，Claude 先問你才跑。</p><p>網站也換新：<a href="./">首頁變成 3D 方塊世界</a>，另外多了<a href="skills/">技能樹</a>。</p></div></li>
+    <li><canvas data-act="dance" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.12</b><span>12/05</span></p><h3>叫牠做事</h3><p>說「跳舞」「去巴黎」，牠馬上表演或飛過去。左上多了 ✈ 出發、🏠 回家兩顆鈕。</p></div></li>
+    <li><canvas data-act="game" data-buddy="cat" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.11</b><span>12/04</span></p><h3>100 件隨機小事</h3><p>你忙牠也忙：Claude 改檔牠打字、讀檔牠看報告；閒下來就運動、打電動，貓狗朋友也會來找牠。</p></div></li>
+    <li><canvas data-act="wave" data-hour="10" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.10</b><span>12/04</span></p><h3>有自己的聲音</h3><p>用本機 AI 設計的卡通嗓音說話。只有聊天時才開，平常不佔記憶體。</p></div></li>
+    <li><canvas data-act="stretch" data-hour="17.5" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.9</b><span>12/04</span></p><h3>每 30 分鐘叫你休息</h3><p>時間到牠跳出來、發通知；休息那 5 分鐘話送不出去，讓你真的離開螢幕。</p></div></li>
+    <li><canvas data-face="happy" data-hour="13" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.8</b><span>12/04</span></p><h3>點眼睛聊天</h3><p>點牠的眼睛就能說話，牠會回你，也會照你說的做。</p></div></li>
+    <li><canvas data-place="kyoto" data-hour="12" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.7</b><span>12/04</span></p><h3>走遍 90 個地方</h3><p>台北 60 個、世界 30 個。到了國外，天氣和白天晚上都照當地。</p></div></li>
+    <li><canvas data-weather="rain" data-hour="14" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.6</b><span>12/04</span></p><h3>真實天氣</h3><p>自動找到你在哪個城市；快下雨了，牠會先撐傘、穿雨鞋。</p></div></li>
+    <li><canvas data-hour="6" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.5</b><span>12/04</span></p><h3>一天四段景色</h3><p>清晨、白天、黃昏、晚上輪著過；Claude 在做什麼，牠就說什麼。</p></div></li>
+    <li class="origin"><div><p class="vmeta"><b>0.1–0.4</b><span>12/04</span></p><h3>誕生</h3><p>從 Nick Captain Lab 的 board-critter 改寫，搬進 Claude Code 的終端機面板，重畫成像素小怪獸。</p></div></li>
+  </ol>
+</section>
+
+<footer class="foot">
+  <div>
+    <h3>來源與授權</h3>
+    <table class="lic">
+      <thead><tr><th>用在哪裡</th><th>來源</th><th>授權</th></tr></thead>
+      <tbody>
+        <tr><td>程式（像素畫引擎、面板）</td><td><a href="https://github.com/Nick-Captain-Lab" target="_blank" rel="noopener">Nick Captain Lab：board-critter</a>（原作，本專案改寫）</td><td>MIT・<a href="LICENSE.txt" target="_blank">授權全文</a></td></tr>
+        <tr><td>小怪獸造型</td><td>Claude Code 吉祥物 Clawd（<a href="https://www.anthropic.com/" target="_blank" rel="noopener">Anthropic</a>）</td><td>屬 Anthropic；本頁為非官方粉絲作品</td></tr>
+        <tr><td>標題字型</td><td><a href="https://github.com/ACh-K/Cubic-11" target="_blank" rel="noopener">俐方體 11 號（Cubic 11）</a></td><td>SIL OFL 1.1・<a href="assets/fonts/OFL.txt" target="_blank">授權全文</a></td></tr>
+        <tr><td>真實天氣</td><td><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></td><td>CC BY 4.0</td></tr>
+        <tr><td>小怪獸的聲音</td><td><a href="https://github.com/QwenLM/Qwen3-TTS" target="_blank" rel="noopener">Qwen3-TTS</a>＋<a href="https://github.com/Blaizzy/mlx-audio" target="_blank" rel="noopener">mlx-audio</a>，用文字描述設計，不是任何真人</td><td>Apache-2.0／MIT</td></tr>
+        <tr><td>90 個地點的地標</td><td>本專案自繪像素畫，依公開場所建築外觀簡化</td><td>本專案自製</td></tr>
+        <tr><td>外掛做法</td><td><a href="https://docs.claude.com/en/docs/claude-code/plugins" target="_blank" rel="noopener">Claude Code 外掛文件</a></td><td>參考資料</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">非官方粉絲作品，免費、非商業。Claude、Claude Code、Clawd 等名稱與造型屬於 Anthropic；本專案與 Anthropic 無關，權利人如有疑慮請寫信到 <a href="mailto:foxfirejack@gmail.com">foxfirejack@gmail.com</a> 告知，會立即處理。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

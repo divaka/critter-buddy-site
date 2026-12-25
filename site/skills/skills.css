@@ -1,0 +1,90 @@
+/* 技能樹：深色木頭底、像素技能石，越亮等級越高。底層樣式在 ../style.css */
+.skills { background: #2a211b; color: var(--wood-ink); }
+.skills .top { background: color-mix(in srgb, #2a211b 92%, transparent); border-color: #5a4a3e; }
+.skills .logo, .skills .top nav a { color: var(--wood-ink); }
+.skills main { max-width: 1240px; margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.4rem) clamp(.7rem, 3vw, 2.4rem) 3rem; }
+.skills h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 0; }
+.skills h2::before { content: none; }
+.skills button:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
+.intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
+.intro p { margin: .2rem 0 0; color: #cbb79c; }
+.score { display: flex; align-items: center; gap: 1.2rem; }
+.score p { margin: 0; white-space: nowrap; color: var(--wood-ink); }
+.score b { font: 2.2rem/1 'Cubic11', sans-serif; color: #ffd27a; }
+.score span { margin-left: .8rem; color: #cbb79c; }
+.skills .seg { background: #3b2f27; border-color: #7a6552; }
+.skills .seg button { border-color: #7a6552; min-height: 44px; }
+.skills .seg button:first-child { border-left: 0; }
+.skills .seg button[aria-pressed='true'] { background: #ffd27a; color: var(--ink); }
+.skills .seg button:hover:not([aria-pressed='true']) { background: #54443a; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; margin-top: 1.6rem; }
+.tree { --line: #ffd27a; --off: #5a4a3e; --gem: clamp(40px, 5.4vw, 62px); }
+.root { display: flex; justify-content: center; }
+.cols { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; padding-top: 44px; }
+/* 本尊往下、再橫向分到七欄 */
+.cols::before { content: ''; position: absolute; top: 0; left: 50%; width: 4px; height: 24px; margin-left: -2px; background: var(--line); }
+.cols::after { content: ''; position: absolute; top: 22px; left: calc(100% / 14 - 2px); right: calc(100% / 14 - 2px); height: 4px; background: var(--line); }
+.col { display: flex; flex-direction: column; align-items: center; position: relative; }
+.col::before { content: ''; position: absolute; top: -20px; width: 4px; height: 18px; background: var(--line); }
+.col h2 { margin: 0; font-size: clamp(.95rem, 1.8vw, 1.25rem); color: #ffd27a; }
+
+.gem { position: relative; background: none; border: 0; padding: 22px 0 0; display: flex; flex-direction: column; align-items: center; color: inherit; }
+.root .gem { padding-top: 0; }
+.col .gem::before { content: ''; position: absolute; top: 0; width: 4px; height: 22px; background: var(--line); transition: background .3s var(--d); }
+.col .gem[data-lv='0']::before { background: repeating-linear-gradient(var(--off) 0 4px, transparent 4px 8px); }
+.face {
+  position: relative; width: var(--gem); height: var(--gem); display: grid; place-items: center;
+  font-size: calc(var(--gem) * .48); line-height: 1; background: var(--bg);
+  border: 4px solid var(--edge); box-shadow: 4px 4px 0 #17110d, 0 0 var(--glow, 0) #ffb74a;
+  transition: background .3s var(--d), border-color .3s var(--d), box-shadow .3s var(--d), filter .3s var(--d);
+}
+.root .face { width: calc(var(--gem) * 1.35); height: calc(var(--gem) * 1.35); }
+.face img { width: 72%; image-rendering: pixelated; }
+.gem .name { margin-top: .35rem; font: clamp(.85rem, 1.4vw, 1rem)/1.2 'Cubic11', 'PingFang TC', sans-serif; }
+.lv {
+  position: absolute; right: -8px; bottom: -8px; min-width: 1.5em; padding: 0 .2em; text-align: center;
+  font: normal clamp(.8rem, 1.3vw, .95rem)/1.45 'Cubic11', sans-serif; background: #17110d; color: #ffd27a; border: 2px solid var(--edge);
+}
+.gem[data-lv='0'] { --bg: #3b2f27; --edge: #5a4a3e; color: #ad9a84; }
+.gem[data-lv='0'] .face { filter: grayscale(1) brightness(.75); }
+.gem[data-lv='0'] .lv { color: #d9c8b0; }
+.gem[data-lv='1'] { --bg: #5e4430; --edge: #7d5b40; }
+.gem[data-lv='2'] { --bg: #7a5230; --edge: #a06c3e; }
+.gem[data-lv='3'] { --bg: #a86a2c; --edge: #d18c45; }
+.gem[data-lv='4'] { --bg: #d8932f; --edge: #ffd27a; --glow: 14px; }
+.gem[data-lv='5'] { --bg: #ffc95c; --edge: #fff3d0; --glow: 24px; }
+.gem:hover .face { transform: translate(-2px, -2px); }
+.gem[aria-pressed='true'] .face { outline: 4px solid #fff8ee; outline-offset: 2px; }
+
+.card-skill { position: sticky; top: 84px; background: var(--wood); border: 4px solid #7a6552; box-shadow: 4px 4px 0 #17110d; padding: 1.1rem 1.2rem 1.3rem; }
+.card-skill h2 { margin: 0; font-size: 1.5rem; }
+.card-skill p { margin: .1rem 0; }
+.card-skill .job { color: #cbb79c; }
+.card-skill .stars { color: #ffd27a; font-size: 1.2rem; letter-spacing: .1em; }
+.card-skill .short { font: 1.15rem/1.5 'Cubic11', 'PingFang TC', sans-serif; margin: .5rem 0 .9rem; }
+.bar-row { display: grid; grid-template-columns: 3.4em 1fr 3em; gap: .6rem; align-items: center; font-size: .92rem; }
+.track { height: 12px; background: #211a15; border: 2px solid #7a6552; }
+.fill { display: block; height: 100%; background: #ffd27a; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.card-skill ul { margin: 1rem 0 0; padding-left: 1.1rem; font-size: .97rem; line-height: 1.65; }
+.card-skill li + li { margin-top: .45rem; }
+.close { display: none; }
+.note { color: #cbb79c; font-size: .9rem; margin: 2.4rem 0 0; max-width: 46em; }
+
+@media (max-width: 900px) {
+  .skills main { padding-bottom: 60vh; } /* 最下排也捲得到卡片上方 */
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .skills .top nav { display: flex; }
+  .card-skill { position: fixed; z-index: 30; top: auto; left: 0; right: 0; bottom: 0; max-height: 56vh; overflow: auto; border-width: 4px 0 0; box-shadow: 0 -8px 24px #0008; visibility: hidden; transform: translateY(100%); transition: transform .25s, visibility .25s; }
+  .card-skill.open { visibility: visible; transform: none; }
+  .close { display: block; position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; background: none; border: 0; font-size: 1.2rem; }
+}
+@media (max-width: 480px) {
+  .score { width: 100%; justify-content: space-between; }
+  .face { border-width: 3px; }
+  .face { box-shadow: 3px 3px 0 #17110d, 0 0 var(--glow, 0) #ffb74a; }
+  .lv { right: -7px; bottom: -9px; font-size: .72rem; line-height: 1.25; min-width: 1.35em; padding: 0; }
+  .gem .name { margin-top: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .skills * { transition: none !important; } }

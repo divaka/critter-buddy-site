@@ -125,6 +125,7 @@ h2 small { font-size: .55em; color: var(--dim); font-family: inherit; }
 
 .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1rem; }
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 901px) { #what .cards { grid-template-columns: repeat(4, 1fr); } }
 .card { margin: 0; background: #fff; }
 .card figcaption { padding: .8rem 1rem 1rem; font-size: .95rem; color: var(--dim); line-height: 1.55; }
 .card figcaption b { display: block; color: var(--ink); font-size: 1.1rem; font-family: 'Cubic11', sans-serif; margin-bottom: .2rem; }
