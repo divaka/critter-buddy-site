@@ -22,6 +22,7 @@
     <a href="#play">玩玩看</a>
     <a href="#what">牠會做什麼</a>
     <a href="#power">厲害在哪</a>
+    <a href="#next">接下來</a>
     <a href="#guide">使用說明</a>
     <a href="#places-sec">地點</a>
     <a href="#events-sec">事件</a>
@@ -153,6 +154,135 @@
   <p class="power-src">做法參考：<a href="https://rjcorwin.github.io/blog/from-one-claude-code-session-to-a-team-of-agents.html">RJ Corwin〈From one Claude Code session to a team of agents〉</a>、<a href="https://code.claude.com/docs/en/agents">Claude Code 官方文件〈Run agents in parallel〉</a>。「先問再跑」是我們自己加的規矩。</p>
 </section>
 
+<!-- ===== 接下來：手機上也找得到牠 ===== -->
+<section id="next" class="sec next">
+  <h2>接下來 <small>手機上也找得到牠</small></h2>
+  <p class="power-lead">現在小怪獸只住在電腦的 Claude Code 裡，離開電腦就看不到牠。下一步是讓手機上的 AI 助理（Muse、Duet）也認得牠：讀同一份說明、用同一種口氣、提醒同一批事。下面是做好之後一天會長什麼樣子，每一段都標了現在做到哪裡。</p>
+
+  <h3 class="next-h">資料怎麼走</h3>
+  <div class="flow" role="img" aria-label="電腦上的小怪獸每天把提醒寫到 Notion 的共同記憶，手機上的 Muse 和 Duet 去讀；你在手機交代的事寫回 Notion，回到電腦再收進小怪獸的待辦。">
+    <div class="node"><b>💻 電腦</b><span>小怪獸面板</span><i>待辦的正本在這</i></div>
+    <div class="pipe"><b>每天寫一次</b><span>今天的提醒</span><em>→</em></div>
+    <div class="node mid"><b>📒 Notion</b><span>共同記憶</span><i>牠是誰、口氣、提醒</i></div>
+    <div class="pipe"><b>要用時去讀</b><span>只讀這一頁</span><em>→</em></div>
+    <div class="node"><b>📱 手機</b><span>Muse、Duet</span><i>用牠的口氣跟你說</i></div>
+  </div>
+  <p class="flow-back">回程：你在手機說「幫我記一件事」→ 寫進 Notion 的「給 Claude 的話」→ 回到電腦說「讀一下 Notion 的話」→ 收進小怪獸的待辦。</p>
+
+  <h3 class="next-h">一天的六個情境</h3>
+  <ol class="scenes">
+    <li class="scene">
+      <div class="when"><b>09:00</b><span>通勤路上</span></div>
+      <div class="what">
+        <h4>牠先開口，提醒今天最該做的一件 <mark class="st todo">🛠 還沒做</mark></h4>
+        <dl>
+          <dt>手機</dt><dd>Muse 跳一則：「今天先把投稿表單送出吧，連結補上就好。」一次只講一件，不超過兩句。</dd>
+          <dt>背後</dt><dd>電腦每天早上把當天的提醒寫到 Notion：最該做的一件、三天內到期的、一件生活的、一則好消息。Muse 照排程去讀。</dd>
+          <dt>還差</dt><dd>每天寫入的程式還沒做；Muse 能不能定時主動跳通知，還沒在手機上試過。</dd>
+        </dl>
+      </div>
+    </li>
+    <li class="scene">
+      <div class="when"><b>12:30</b><span>吃飯空檔</span></div>
+      <div class="what">
+        <h4>你問牠，牠現讀現答 <mark class="st test">🧪 接上了，還在試</mark></h4>
+        <dl>
+          <dt>你說</dt><dd>「小特助，現在該做什麼？」</dd>
+          <dt>手機</dt><dd>助理先去讀 Notion 上小特助那一頁，再用牠的口氣回你。頁面沒寫的事牠會說不知道，不會猜。</dd>
+          <dt>還差</dt><dd>說明頁、口氣、長相都已經放進 Notion，Muse 也連上了。口氣像不像、會不會照規則走，要實際問過才知道。</dd>
+        </dl>
+      </div>
+    </li>
+    <li class="scene">
+      <div class="when"><b>15:00</b><span>走在路上</span></div>
+      <div class="what">
+        <h4>想到一件事，交代給牠 <mark class="st test">🧪 接上了，還在試</mark></h4>
+        <dl>
+          <dt>你說</dt><dd>「小特助，幫我記一件事：週五前回覆場地。」</dd>
+          <dt>手機</dt><dd>助理把這一行寫到 Notion 的「給 Claude 的話」。牠不會直接動小怪獸的待辦。</dd>
+          <dt>還差</dt><dd>手機助理要有 Notion 的寫入權限才寫得進去。只給讀取的話，這一步會失敗，牠應該要跟你說寫不進去。</dd>
+        </dl>
+      </div>
+    </li>
+    <li class="scene">
+      <div class="when"><b>20:00</b><span>回到電腦</span></div>
+      <div class="what">
+        <h4>手機交代的事，收進面板 <mark class="st ok">✅ 已經可以</mark></h4>
+        <dl>
+          <dt>你說</dt><dd>在 Claude Code 說「讀一下 Notion 的話」。</dd>
+          <dt>電腦</dt><dd>Claude 把還沒讀的那幾行加進小怪獸的待辦，再把它們搬到「已經讀進去的」並寫上日期。面板上就看得到下午交代的那件。</dd>
+          <dt>注意</dt><dd>這一步要你開口才會做，不會自動讀。</dd>
+        </dl>
+      </div>
+    </li>
+    <li class="scene">
+      <div class="when"><b>出門</b><span>三天沒開電腦</span></div>
+      <div class="what">
+        <h4>資料舊了，牠要老實講 <mark class="st todo">🛠 還沒做</mark></h4>
+        <dl>
+          <dt>手機</dt><dd>「這是三天前的提醒喔，回電腦後我再更新。」</dd>
+          <dt>背後</dt><dd>寫入的程式跑在自己的電腦上，電腦沒開就不會更新。每次寫入都會帶更新時間，助理看得出資料多舊。</dd>
+          <dt>為什麼</dt><dd>待辦放在個人的雲端，不想為了提醒再開一台一直跑的機器。</dd>
+        </dl>
+      </div>
+    </li>
+    <li class="scene">
+      <div class="when"><b>有空時</b><span>想換造型</span></div>
+      <div class="what">
+        <h4>在手機上改牠的長相 <mark class="st todo">🛠 還沒做</mark></h4>
+        <dl>
+          <dt>手機</dt><dd>Notion 上有牠的像素圖、四種表情，和一段文字版的長相（幾格、什麼顏色、眼睛在哪）。在 Muse 裡看著改、講想法。</dd>
+          <dt>電腦</dt><dd>定案後回電腦，照新版重畫面板上的像素圖。手機上改的只是設計稿，面板不會自己變。</dd>
+        </dl>
+      </div>
+    </li>
+  </ol>
+
+  <h3 class="next-h">一版一版來</h3>
+  <p class="power-lead">目標是讓牠變成全天的助理，管你手上每一個 AI 該做什麼。一次只加一件，做完量過再往下。</p>
+  <ol class="road">
+    <li class="now"><b>0.14</b><div><h4>走出電腦 <mark class="st test">🧪 現在這版</mark></h4><p>Notion 上有牠的說明、長相、「今天的提醒」和技能目錄。電腦有程式把提醒整理成一頁，私密和敏感的先濾掉；牠也認得電腦上裝的每一個技能，知道一句話該交給誰。目前要手動更新。</p></div></li>
+    <li><b>0.15</b><div><h4>每天自己更新</h4><p>電腦每天早上自動把提醒寫進 Notion。手機助理照時間去讀，主動提醒你一件。</p></div></li>
+    <li><b>0.16</b><div><h4>交代的事收得回來</h4><p>手機上說的「幫我記」「做完了」，回到電腦自動收進面板，不用再開口叫牠讀。</p></div></li>
+    <li><b>0.17</b><div><h4>哪一家助理都能用</h4><p>Muse、Duet 之外，ChatGPT 也讀同一份。連不上 Notion 的助理，給一段可以直接貼上的隨身版。</p></div></li>
+    <li><b>0.18</b><div><h4>當總管</h4><p>一件事進來，牠先分：重的交給電腦上的 Claude，提醒和記錄交給手機助理，要你決定的留給你。一頁看得到每件事在誰手上、做到哪。</p></div></li>
+    <li><b>之後</b><div><h4>自己變強</h4><p>每週回頭看：哪些提醒你真的做了、哪些一直被略過，照結果調整提醒的時間和說法。會不會，一樣用考試算。</p></div></li>
+  </ol>
+
+  <h3 class="next-h">哪些會上 Notion，哪些不會</h3>
+  <div class="edge">
+    <div class="edge-col yes">
+      <b>會放</b>
+      <ul>
+        <li>牠是誰、會做什麼、不能做什麼</li>
+        <li>說話的口氣與長相</li>
+        <li>面板上「我的待辦」那幾件</li>
+        <li>每天的提醒，只放個人的目標與生活</li>
+        <li>技能目錄（只有名稱和一句說明）</li>
+      </ul>
+    </div>
+    <div class="edge-col no">
+      <b>不放</b>
+      <ul>
+        <li>標成私密的待辦</li>
+        <li>金額、保險、稅務的細節</li>
+        <li>別人的名字</li>
+        <li>公司的事，包含官網和社群的數字</li>
+      </ul>
+    </div>
+    <div class="edge-col rule">
+      <b>手機上牠一樣守的規矩</b>
+      <ul>
+        <li>不替你答應事情、不報價</li>
+        <li>不編你的經歷和意見</li>
+        <li>要改資料先講，等你說好</li>
+        <li>一次只提醒一件</li>
+      </ul>
+    </div>
+  </div>
+  <p class="power-src">Notion 上的內容會經過手機助理那家公司的服務，所以只放願意讓它看到的。電腦上的小怪獸仍然是正本，Notion 是每天更新一次的副本。</p>
+</section>
+
 <!-- ===== 使用說明 ===== -->
 <section id="guide" class="sec guide">
   <h2>使用說明</h2>
@@ -266,6 +396,7 @@
   <details><summary>會不會很佔電腦資源？</summary><p>畫面是終端機的文字格子，幾乎不吃資源。牠的聲音用本機 AI 模型，只在你點眼睛聊天時才開（約 3GB 記憶體），聊完馬上關。</p></details>
   <details><summary>我的資料會送去哪裡？</summary><p>天氣問 Open-Meteo（只送座標）；聊天走你自己的 Claude；聲音在你電腦上做。小怪獸不寫任何資料，要改東西一律交給 Claude、由你按 Enter。</p></details>
   <details><summary>網頁版跟終端機版一樣嗎？</summary><p>畫面引擎、90 個地點、100 個事件都是同一份程式。網頁版的聊天不連 AI，只聽得懂表演、旅行和打招呼。</p></details>
+  <details><summary>手機上可以用嗎？</summary><p>面板只在電腦的 Claude Code 裡。手機上是讓 Muse、Duet 這類助理去讀 Notion 上牠的說明，用牠的口氣提醒你，做到哪裡看上面的<a href="#next">「接下來」</a>。</p></details>
   <details><summary>怎麼安裝？</summary><p>目前還沒公開下載。想試用的話寫信到 <a href="mailto:foxfirejack@gmail.com">foxfirejack@gmail.com</a>，作者會回信給你安裝方式。</p></details>
 </section>
 
@@ -273,7 +404,8 @@
 <section class="sec log">
   <h2>版本紀錄</h2>
   <ol class="vlog">
-    <li class="now"><canvas data-act="wave" data-buddy="friend" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.13</b><span>12/25</span><i>目前版本</i></p><h3>你的分身、四個大招</h3><p>首頁多一顆「👥 派分身」，每件待辦多一顆「💪 大招」。都只放草稿，Claude 先問你才跑。</p><p>網站也換新：<a href="./">首頁變成 3D 方塊世界</a>，另外多了<a href="skills/">技能樹</a>。</p></div></li>
+    <li class="now"><canvas data-act="todo" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.14</b><span>12/27</span><i>目前版本</i></p><h3>走出電腦</h3><p>牠的說明、長相和「今天的提醒」放上 Notion，手機上的助理也讀得到。私密和敏感的內容先濾掉。</p></div></li>
+    <li><canvas data-act="wave" data-buddy="friend" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.13</b><span>12/25</span></p><h3>你的分身、四個大招</h3><p>首頁多一顆「👥 派分身」，每件待辦多一顆「💪 大招」。都只放草稿，Claude 先問你才跑。</p><p>網站也換新：<a href="./">首頁變成 3D 方塊世界</a>，另外多了<a href="skills/">技能樹</a>。</p></div></li>
     <li><canvas data-act="dance" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.12</b><span>12/05</span></p><h3>叫牠做事</h3><p>說「跳舞」「去巴黎」，牠馬上表演或飛過去。左上多了 ✈ 出發、🏠 回家兩顆鈕。</p></div></li>
     <li><canvas data-act="game" data-buddy="cat" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.11</b><span>12/04</span></p><h3>100 件隨機小事</h3><p>你忙牠也忙：Claude 改檔牠打字、讀檔牠看報告；閒下來就運動、打電動，貓狗朋友也會來找牠。</p></div></li>
     <li><canvas data-act="wave" data-hour="10" data-cols="64" data-rows="22"></canvas><div><p class="vmeta"><b>0.10</b><span>12/04</span></p><h3>有自己的聲音</h3><p>用本機 AI 設計的卡通嗓音說話。只有聊天時才開，平常不佔記憶體。</p></div></li>

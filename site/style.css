@@ -228,3 +228,53 @@ h2 small { font-size: .55em; color: var(--dim); font-family: inherit; }
 @media (max-width: 900px) { .cards.power { grid-template-columns: repeat(2, 1fr); } }
 .power-lead { max-width: 46em; color: var(--dim); line-height: 1.7; margin: 0 0 1.4rem; }
 .power-src { margin: 1.2rem 0 0; font-size: .85rem; color: var(--dim); }
+
+/* ===== 接下來：手機上也找得到牠 ===== */
+.next-h { font-size: 1.25rem; margin: 2.4rem 0 1rem; }
+.flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: .6rem; align-items: stretch; }
+.flow .node { border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 1rem .9rem; text-align: center; display: flex; flex-direction: column; gap: .2rem; justify-content: center; }
+.flow .node.mid { background: var(--paper); }
+.flow .node b { font-family: 'Cubic11', 'PingFang TC', sans-serif; font-size: 1.2rem; }
+.flow .node span { font-weight: 600; }
+.flow .node i { font-style: normal; font-size: .85rem; color: var(--dim); }
+.flow .pipe { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; font-size: .82rem; color: var(--dim); min-width: 6.5em; text-align: center; }
+.flow .pipe b { color: var(--ink); font-weight: 600; }
+.flow .pipe em { font-style: normal; font-size: 1.6rem; line-height: 1; color: var(--orange); }
+.flow-back { margin: 1rem 0 0; padding: .7rem 1rem; border-left: 4px solid var(--orange); background: var(--paper); font-size: .92rem; line-height: 1.7; max-width: 60em; }
+.scenes { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.scene { display: grid; grid-template-columns: 7.5rem 1fr; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+.scene .when { background: var(--wood); color: var(--wood-ink); padding: 1rem .8rem; display: flex; flex-direction: column; gap: .2rem; justify-content: center; text-align: center; }
+.scene .when b { font-family: 'Cubic11', 'PingFang TC', sans-serif; font-size: 1.35rem; }
+.scene .when span { font-size: .82rem; opacity: .85; }
+.scene .what { padding: 1rem 1.2rem 1.1rem; min-width: 0; }
+.scene h4 { margin: 0 0 .6rem; font-size: 1.08rem; line-height: 1.5; display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; }
+.scene dl { margin: 0; display: grid; grid-template-columns: 3.2em 1fr; gap: .35rem .8rem; font-size: .93rem; line-height: 1.65; }
+.scene dt { color: var(--orange); font-weight: 600; white-space: nowrap; }
+.scene dd { margin: 0; color: var(--ink); }
+.st { font-size: .78rem; font-weight: 600; padding: .12rem .55rem; border: 2px solid var(--ink); white-space: nowrap; color: var(--ink); }
+.st.ok { background: #cfeccb; }
+.st.test { background: #ffe9a8; }
+.st.todo { background: #eee3d3; }
+.edge { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.edge-col { border: 3px solid var(--ink); background: #fff; padding: .9rem 1.1rem 1rem; }
+.edge-col > b { font-family: 'Cubic11', 'PingFang TC', sans-serif; font-size: 1.05rem; display: block; margin-bottom: .4rem; }
+.edge-col ul { margin: 0; padding-left: 1.1em; font-size: .93rem; line-height: 1.75; }
+.edge-col.yes { border-top: 8px solid #6bbf6a; }
+.edge-col.no { border-top: 8px solid var(--dim); }
+.edge-col.rule { border-top: 8px solid var(--orange); }
+@media (max-width: 760px) {
+  .flow { grid-template-columns: 1fr; }
+  .flow .pipe { flex-direction: row; gap: .5rem; min-width: 0; }
+  .flow .pipe em { transform: rotate(90deg); }
+  .scene { grid-template-columns: 1fr; }
+  .scene .when { flex-direction: row; gap: .7rem; align-items: baseline; justify-content: flex-start; padding: .55rem 1rem; }
+  .edge { grid-template-columns: 1fr; }
+}
+.road { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; border-left: 4px solid var(--ink); margin-left: .6rem; }
+.road li { display: grid; grid-template-columns: 4.2rem 1fr; gap: .9rem; align-items: start; padding-left: 1rem; position: relative; }
+.road li::before { content: ''; position: absolute; left: -10px; top: .55rem; width: 12px; height: 12px; background: var(--cream); border: 3px solid var(--ink); }
+.road li.now::before { background: var(--orange); }
+.road li > b { font-family: 'Cubic11', 'PingFang TC', sans-serif; font-size: 1.15rem; padding-top: .15rem; }
+.road h4 { margin: 0 0 .15rem; font-size: 1.02rem; display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
+.road p { margin: 0; color: var(--dim); font-size: .93rem; line-height: 1.65; max-width: 46em; }
+@media (max-width: 760px) { .road li { grid-template-columns: 3.2rem 1fr; gap: .6rem; } }
